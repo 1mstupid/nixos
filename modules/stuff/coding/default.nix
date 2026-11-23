@@ -20,6 +20,7 @@
       imports = modules;
       environment.systemPackages = with pkgs; [
         devenv
+        lazygit
         gh
         fd
         fzf
