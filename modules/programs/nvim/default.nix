@@ -1,13 +1,13 @@
-{ moduleWithSystem, ... }: {
+{moduleWithSystem, ...}: {
   flake.nixosModules.nvim = moduleWithSystem (
-    { self', ... }: {
+    {self', ...}: {
       programs.neovim = {
         enable = true;
         package = self'.packages.nvim;
       };
     }
   );
-  perSystem = { inputs', ... }: {
+  perSystem = {inputs', ...}: {
     packages.nvim = inputs'.nvim.packages.default;
   };
 }
