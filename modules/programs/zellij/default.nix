@@ -11,7 +11,11 @@
     }
   );
 
-  perSystem = {pkgs, ...}: let
+  perSystem = {
+    pkgs,
+    self',
+    ...
+  }: let
     # WASM cross-compilation package set
     wasmPkgs = pkgs.pkgsCross.wasm32-wasip1;
 
@@ -65,6 +69,12 @@
       wasmName = "ghost";
     };
 
+    monocle = mkWasmPlugin {
+      pname = "monocle";
+      src = inputs.monocle;
+      wasmName = "monocle";
+    };
+
     # Harpoon plugin
     harpoon = mkWasmPlugin {
       pname = "harpoon";
@@ -88,7 +98,7 @@
               border_enabled "false"
 
               mode_normal "#[bg=#89B4FA,fg=#1e1e2e,bold] NORMAL "
-              mode_tmux "#[bg=#fab387,fg=#1e1e2e,bold] STICKY "
+              mode_tmux "#[bg=#fab387,fg=#1e1e2e,bold] TMUX "
 
               tab_normal "#[fg=#6c7086] {name} "
               tab_active "#[fg=#a6e3a1,bold] {name} "
@@ -111,10 +121,24 @@
     # Zellij configuration
     zellijConfig = pkgs.writeText "config.kdl" ''
       // General
+      scrollback_editor "nvim"
+      terminal {
+          font "Maple Mono NL NF";
+          font_size 12;
+          line_height 1.1;
+          padding 8;
+          opacity 0.95;
+          blur true;
+          cursor_style "bar";
+          theme {
+            background "#010101";
+          }
+        }
       pane_frames true
       mouse_mode false
       copy_on_select false
       scroll_buffer_size 10000
+      default_mode "normal"
 
       default_layout "default"
       layout_dir "${layoutDir}/layouts"
@@ -122,70 +146,59 @@
       // Keybindings
       keybinds clear-defaults=true {
 
-        // Enter sticky mode
         shared_except "locked" {
-          bind "Ctrl b" {
+          bind "Ctrl Space" {
             SwitchToMode "tmux";
           }
         }
 
-        // Sticky mode
+        // One-shot: each action runs, then returns to normal
         tmux {
-          // Exit sticky mode
-          bind "Esc" {
-            SwitchToMode "normal";
-          }
-
-          bind "Ctrl b" {
-            SwitchToMode "normal";
-          }
+          bind "Esc" { SwitchToMode "normal"; }
 
           // Pane navigation
-          bind "h" { MoveFocus "Left"; }
-          bind "j" { MoveFocus "Down"; }
-          bind "k" { MoveFocus "Up"; }
-          bind "l" { MoveFocus "Right"; }
+          bind "h" { MoveFocus "Left"; SwitchToMode "normal"; }
+          bind "j" { MoveFocus "Down"; SwitchToMode "normal"; }
+          bind "k" { MoveFocus "Up"; SwitchToMode "normal"; }
+          bind "l" { MoveFocus "Right"; SwitchToMode "normal"; }
 
           // Cycle panes
-          bind "o" { SwitchFocus; }
+          bind "o" { SwitchFocus; SwitchToMode "normal"; }
 
           // Pane splits
-          bind "|" { NewPane "Right"; }
-          bind "-" { NewPane "Down"; }
+          bind "|" { NewPane "Right"; SwitchToMode "normal"; }
+          bind "-" { NewPane "Down"; SwitchToMode "normal"; }
 
           // Pane resizing
-          bind "Ctrl h" { Resize "Left"; }
-          bind "Ctrl j" { Resize "Down"; }
-          bind "Ctrl k" { Resize "Up"; }
-          bind "Ctrl l" { Resize "Right"; }
+          bind "Ctrl h" { Resize "Left"; SwitchToMode "normal"; }
+          bind "Ctrl j" { Resize "Down"; SwitchToMode "normal"; }
+          bind "Ctrl k" { Resize "Up"; SwitchToMode "normal"; }
+          bind "Ctrl l" { Resize "Right"; SwitchToMode "normal"; }
 
           // Pane management
-          bind "x" { CloseFocus; }
-          bind "z" { ToggleFocusFullscreen; }
+          bind "x" { CloseFocus; SwitchToMode "normal"; }
+          bind "z" { ToggleFocusFullscreen; SwitchToMode "normal"; }
 
           // Swap panes
-          bind "H" { MovePane "Left"; }
-          bind "L" { MovePane "Right"; }
-
-          // Pane selection
-          bind "q" { SwitchToMode "pane"; }
+          bind "H" { MovePane "Left"; SwitchToMode "normal"; }
+          bind "L" { MovePane "Right"; SwitchToMode "normal"; }
 
           // Window / tab navigation
-          bind "n" { GoToNextTab; }
-          bind "p" { GoToPreviousTab; }
+          bind "n" { GoToNextTab; SwitchToMode "normal"; }
+          bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
 
-          bind "1" { GoToTab 1; }
-          bind "2" { GoToTab 2; }
-          bind "3" { GoToTab 3; }
-          bind "4" { GoToTab 4; }
-          bind "5" { GoToTab 5; }
-          bind "6" { GoToTab 6; }
-          bind "7" { GoToTab 7; }
-          bind "8" { GoToTab 8; }
-          bind "9" { GoToTab 9; }
+          bind "1" { GoToTab 1; SwitchToMode "normal"; }
+          bind "2" { GoToTab 2; SwitchToMode "normal"; }
+          bind "3" { GoToTab 3; SwitchToMode "normal"; }
+          bind "4" { GoToTab 4; SwitchToMode "normal"; }
+          bind "5" { GoToTab 5; SwitchToMode "normal"; }
+          bind "6" { GoToTab 6; SwitchToMode "normal"; }
+          bind "7" { GoToTab 7; SwitchToMode "normal"; }
+          bind "8" { GoToTab 8; SwitchToMode "normal"; }
+          bind "9" { GoToTab 9; SwitchToMode "normal"; }
 
           // Tab management
-          bind "c" { NewTab; }
+          bind "c" { NewTab; SwitchToMode "normal"; }
           bind "," { SwitchToMode "renametab"; }
 
           // Session management
@@ -193,9 +206,24 @@
             LaunchOrFocusPlugin "zellij:session-manager" {
               floating true;
             }
+            SwitchToMode "normal";
           }
 
           bind "d" { Detach; }
+          bind "F1" {
+              LaunchOrFocusPlugin "file:${monocle}/share/zellij/plugins/monocle.wasm" {
+                  floating true
+              };
+              SwitchToMode "Normal"
+          }
+          // bind "Alt m" to open monocle on top of the current pane and open any results on top of itself
+          bind "Alt m" {
+              LaunchPlugin "file:${monocle}/share/zellij/plugins/monocle.wasm" {
+                  in_place true
+                  kiosk true
+              };
+              SwitchToMode "Normal"
+          }
 
           // Ghost
           bind "e" {
@@ -206,6 +234,7 @@
               shell "zsh";
               shell_flag "-ic";
             }
+            SwitchToMode "normal";
           }
 
           // Harpoon
@@ -214,43 +243,14 @@
               floating true;
               move_to_focused_tab true;
             }
-          }
-        }
-
-        // Pane mode
-        pane {
-          bind "Esc" { SwitchToMode "tmux"; }
-
-          bind "h" {
-            MoveFocus "Left";
-            SwitchToMode "tmux";
-          }
-
-          bind "j" {
-            MoveFocus "Down";
-            SwitchToMode "tmux";
-          }
-
-          bind "k" {
-            MoveFocus "Up";
-            SwitchToMode "tmux";
-          }
-
-          bind "l" {
-            MoveFocus "Right";
-            SwitchToMode "tmux";
-          }
-
-          bind "x" {
-            CloseFocus;
-            SwitchToMode "tmux";
+            SwitchToMode "normal";
           }
         }
 
         // Rename tab
         renametab {
-          bind "Esc" { SwitchToMode "tmux"; }
-          bind "Enter" { SwitchToMode "tmux"; }
+          bind "Esc" { SwitchToMode "normal"; }
+          bind "Enter" { SwitchToMode "normal"; }
         }
       }
 
@@ -272,12 +272,15 @@
 
       postBuild = ''
         wrapProgram $out/bin/zellij \
-          --add-flags "--config ${zellijConfig}"
+          --set EDITOR "${self'.packages.nvim}/bin/nvim" \
+          --set VISUAL "${self'.packages.nvim}/bin/nvim" \
+          --add-flags "--config ${zellijConfig}"    
       '';
     };
 
     # Individual plugin packages
     packages.ghost = ghost;
+    packages.monocle = monocle;
     packages.harpoon = harpoon;
   };
 }
