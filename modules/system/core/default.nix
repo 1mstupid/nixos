@@ -20,6 +20,7 @@
       pamixer
       usbutils
       tree
+      galaxy-buds-client
       ddcutil
       zoxide
       ffmpeg
