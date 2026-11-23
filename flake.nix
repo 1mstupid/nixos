@@ -5,6 +5,9 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    logseq = {
+      url = "github:Krsnik/logseq-flake";
+    };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -35,6 +38,10 @@
       url = "github:voidarclabs/woomer";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    monocle = {
+      url = "github:imsnif/monocle";
+      flake = false;
+    };
     ghost = {
       url = "github:vdbulcke/ghost";
       flake = false;
@@ -59,7 +66,6 @@
     mpv.flake = false;
     nvim = {
       url = "github:1mstupid/nvim";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     zapfast = {
       type = "github";
