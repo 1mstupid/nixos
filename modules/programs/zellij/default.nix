@@ -69,6 +69,7 @@
       wasmName = "ghost";
     };
 
+    # Monocle plugin
     monocle = mkWasmPlugin {
       pname = "monocle";
       src = inputs.monocle;
