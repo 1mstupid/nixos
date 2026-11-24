@@ -1,0 +1,13 @@
+#!/bin/bash
+
+SOCKET="/tmp/mpvsocket"
+
+if [ -S "$SOCKET" ]; then
+    for file in "$@"; do
+        jq -nc --arg file "$file" \
+            '{"command":["loadfile",$file,"append"]}' |
+            socat - "$SOCKET"
+    done
+else
+    mpv --input-ipc-server="$SOCKET" --idle=yes "$@"
+fi
