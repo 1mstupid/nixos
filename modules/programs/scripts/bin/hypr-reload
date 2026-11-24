@@ -10,8 +10,3 @@ hyprctl reload
 # 3. Give the system a brief moment to settle
 sleep 0.2
 
-# 4. Restart applications in the background
-quickshell -p ~/Projects/quickshell &
-awww-daemon &
-swayidle timeout 600 'quickshell ipc -p ~/Projects/quickshell call lock lock' before-sleep 'true' &
-wl-paste --type text --watch cliphist store &
