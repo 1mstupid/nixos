@@ -20,6 +20,7 @@
       pamixer
       usbutils
       tree
+      socat
       galaxy-buds-client
       ddcutil
       zoxide

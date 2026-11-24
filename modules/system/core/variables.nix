@@ -60,10 +60,21 @@
         "image/webp" = "imv.desktop";
 
         # Audio
+        "audio/aac" = "mpv.desktop";
+        "audio/ac3" = "mpv.desktop";
         "audio/flac" = "mpv.desktop";
+        "audio/mp4" = "mpv.desktop";
+        "audio/m4a" = "mpv.desktop";
         "audio/mpeg" = "mpv.desktop";
         "audio/ogg" = "mpv.desktop";
+        "audio/opus" = "mpv.desktop";
         "audio/wav" = "mpv.desktop";
+        "audio/x-aiff" = "mpv.desktop";
+        "audio/x-m4a" = "mpv.desktop";
+        "audio/x-matroska" = "mpv.desktop";
+        "audio/x-ms-wma" = "mpv.desktop";
+        "audio/x-wav" = "mpv.desktop";
+        "audio/webm" = "mpv.desktop";
 
         # Video
         "video/3gpp" = "mpv.desktop";

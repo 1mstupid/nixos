@@ -7,8 +7,9 @@
     {self'}: {
       environment.systemPackages = with self'.packages; [
         mpv
+        mpv-single
         mpv-desktop
-        mpv-url-handler # Added here so the binary is in PATH
+        mpv-url-handler
         mpv-url-handler-desktop
       ];
 
@@ -31,6 +32,9 @@
       paths = [mpvWithScripts];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
+        # Remove upstream desktop entry so our custom one wins
+        rm -f $out/share/applications/mpv.desktop
+
         wrapProgram $out/bin/mpv \
           --add-flags "--config-dir=${mpvConfig}" \
           --prefix PATH : ${
@@ -42,12 +46,51 @@
       '';
     };
 
+    # Single-instance wrapper with IPC support
+    mpvSingle = pkgs.writeShellApplication {
+      name = "mpv-single";
+
+      runtimeInputs = [
+        pkgs.jq
+        pkgs.socat
+        pkgs.coreutils
+      ];
+
+      text = ''
+        SOCKET="''${XDG_RUNTIME_DIR:-/tmp}/mpv-socket"
+
+        send_to_mpv() {
+            local file
+
+            for file in "$@"; do
+                jq -nc --arg file "$file" \
+                    '{"command":["loadfile",$file,"append"]}' |
+                    socat - "UNIX-CONNECT:$SOCKET" || return 1
+            done
+        }
+
+        if [ -S "$SOCKET" ]; then
+            if send_to_mpv "$@"; then
+                exit 0
+            fi
+
+            # Stale or dead socket
+            rm -f "$SOCKET"
+        fi
+
+        exec ${mpvPackage}/bin/mpv \
+            --input-ipc-server="$SOCKET" \
+            --idle=yes \
+            "$@"
+      '';
+    };
+    # Desktop entry uses our single-instance wrapper
     mpvDesktop = pkgs.makeDesktopItem {
       name = "mpv";
       desktopName = "mpv";
       genericName = "Media Player";
       comment = "Play videos and audio files";
-      exec = "${mpvPackage}/bin/mpv --player-operation-mode=pseudo-gui -- %U";
+      exec = "${mpvSingle}/bin/mpv-single %F";
       icon = "mpv";
       terminal = false;
       categories = [
@@ -60,15 +103,21 @@
       ];
     };
 
-    # 1. Helper script to decode URL and invoke your custom mpv
+    # URL handler
     mpvUrlHandler = pkgs.writeShellScriptBin "mpv-url-handler" ''
       URL="$1"
-      # Strip 'mpv://' prefix and URL-decode safely
+
+      # Strip mpv:// prefix and URL-decode
       ENCODED=$(echo "$URL" | sed 's#mpv://##')
-      CLEAN=$(${pkgs.python3}/bin/python3 -c "import urllib.parse, sys; print(urllib.parse.unquote(sys.argv[1]))" "$ENCODED")
-      exec ${mpvPackage}/bin/mpv "$CLEAN"
+
+      CLEAN=$(${pkgs.python3}/bin/python3 -c \
+        "import urllib.parse, sys; print(urllib.parse.unquote(sys.argv[1]))" \
+        "$ENCODED")
+
+      exec ${mpvSingle}/bin/mpv-single "$CLEAN"
     '';
-    # 2. Strict desktop entry pointing cleanly to the script binary
+
+    # URL handler desktop entry
     mpvUrlHandlerDesktop = pkgs.makeDesktopItem {
       name = "mpv-url-handler";
       desktopName = "MPV URL Handler";
@@ -80,6 +129,7 @@
   in {
     packages = {
       mpv = mpvPackage;
+      mpv-single = mpvSingle;
       mpv-desktop = mpvDesktop;
       mpv-url-handler = mpvUrlHandler;
       mpv-url-handler-desktop = mpvUrlHandlerDesktop;

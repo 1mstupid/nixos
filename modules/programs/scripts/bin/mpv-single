@@ -1,13 +1,26 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
 SOCKET="/tmp/mpvsocket"
 
-if [ -S "$SOCKET" ]; then
+send_to_mpv() {
+    local file
+
     for file in "$@"; do
         jq -nc --arg file "$file" \
             '{"command":["loadfile",$file,"append"]}' |
-            socat - "$SOCKET"
+            socat - "UNIX-CONNECT:$SOCKET"
     done
-else
-    mpv --input-ipc-server="$SOCKET" --idle=yes "$@"
+}
+
+if [ -S "$SOCKET" ]; then
+    if send_to_mpv "$@"; then
+        exit 0
+    fi
+
+    # Stale or dead socket
+    rm -f "$SOCKET"
 fi
+
+exec mpv --input-ipc-server="$SOCKET" --idle=yes "$@"
+
