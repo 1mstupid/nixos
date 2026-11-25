@@ -17,9 +17,9 @@
         "9.9.9.9"
       ];
 
-      # networking.hostFiles = [
-      #   ./hosts.txt
-      # ];
+      networking.hostFiles = [
+        ./hosts.txt
+      ];
 
       services.resolved = {
         enable = true;
