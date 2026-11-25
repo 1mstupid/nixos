@@ -134,8 +134,8 @@
           font "Maple Mono NL NF";
           font_size 12;
           line_height 1.1;
-          padding 8;
-          opacity 0.95;
+          padding 14;
+          opacity 0.97;
           blur true;
           cursor_style "bar";
       }
