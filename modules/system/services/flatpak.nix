@@ -1,23 +1,26 @@
-{ ... }: {
-  flake.nixosModules.flatpak =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
-      services.flatpak.enable = true;
+{...}: {
+  flake.nixosModules.flatpak = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: {
+    services.flatpak = {
+      enable = true;
 
-      # Enable Flathub as the default Flatpak remote.
-      services.flatpak.remotes = {
-        flathub = {
+      remotes = [
+        {
+          name = "flathub";
           location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-        };
-      };
+        }
+      ];
 
-      services.flatpak.package = [
-        "https://github.com/storytold/wordcraft/releases/download/v0.10.0/wordcraft-0.10.0-linux-x86_64.flatpak"
+      package = [
+        {
+          flatpakref = "https://flatpak.ladybird.org/ladybird.flatpakref";
+          sha256 = "11yvglmzxaxzhlkiy2qvybvas2djl8rzzcad1j86dksb528csr3q";
+        }
       ];
     };
+  };
 }
