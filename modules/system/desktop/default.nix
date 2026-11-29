@@ -19,10 +19,13 @@
 
       programs.dconf.enable = true;
 
+      services.dbus.enable = true;
+
       environment.pathsToLink = ["/share"];
 
       environment.systemPackages = with pkgs; [
         awww
+        cava
         wf-recorder
         gsettings-desktop-schemas
         glib
@@ -30,6 +33,8 @@
         xdg-desktop-portal
         zenity
         grim
+        satty
+        imagemagick
         slurp
         wl-clipboard
         cliphist

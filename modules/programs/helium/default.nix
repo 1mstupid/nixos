@@ -17,6 +17,7 @@
         {};
 
       flags = [
+        "--force-renderer-accessibility"
         "--user-data-dir=/home/waltz/.local/share/helium"
         "--ozone-platform-hint=auto"
       ];

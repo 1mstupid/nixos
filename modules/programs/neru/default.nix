@@ -17,21 +17,21 @@
         inputs.neru.nixosModules.default
       ];
 
+      services.gnome.at-spi2-core.enable = true;
+
       services.neru = {
         enable = true;
-        package = self'.packages.neru;
+        package = pkgs.neru;
 
-        settings = {
-          hotkeys = {
-            "Primary+Shift+Space" = "hints --action left_click";
-            "Primary+Shift+G" = "grid --action left_click";
-          };
-        };
+        configFile = ./config.toml;
+      };
+      systemd.user.services.neru = {
+        after = ["kmonad.service"];
+        requires = ["kmonad.service"];
       };
     }
   );
 
   perSystem = {pkgs, ...}: {
-    # Define packages here if needed.
   };
 }

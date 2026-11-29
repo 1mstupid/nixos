@@ -4,10 +4,7 @@
     # nix
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    logseq = {
-      url = "github:Krsnik/logseq-flake";
-    };
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -22,6 +19,8 @@
     stylix.inputs.nixpkgs.follows = "nixpkgs";
 
     # apps
+    neru.url = "github:y3owk1n/neru";
+    iris.url = "github:versenilvis/iris/main";
     helium-flake = {
       url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";

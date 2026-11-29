@@ -7,8 +7,6 @@
     {
       pkgs,
       self',
-      lib,
-      flakeLocation,
       ...
     }: {
       nixpkgs.overlays = [
@@ -18,20 +16,17 @@
       ];
       programs.zsh = {
         enable = true;
-        enableCompletion = true;
-        enableBashCompletion = true;
-        autosuggestions.enable = true;
-        syntaxHighlighting.enable = true;
+        enableCompletion = false;
+        enableBashCompletion = false;
+        autosuggestions.enable = false;
+        syntaxHighlighting.enable = false;
         histSize = 10000;
       };
       users.defaultUserShell = pkgs.zsh;
     }
   );
-  perSystem = {
-    self',
-    pkgs,
-    ...
-  }: let
+
+  perSystem = {pkgs, ...}: let
     inherit (pkgs) lib;
 
     homeDirectory = "/home/waltz";
@@ -43,6 +38,17 @@
     sessionVariablesZsh = lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") sessionVariables
     );
+
+    irisPkg = inputs.iris.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+    # Properly escaped build-time script generation
+    irisZshInit = pkgs.runCommand "iris-zsh-init.zsh" {} ''
+      ${lib.getExe irisPkg} init zsh > ''$out
+    '';
+
+    zoxideZshInit = pkgs.runCommand "zoxide-zsh-init.zsh" {} ''
+      ${lib.getExe pkgs.zoxide} init zsh > ''$out
+    '';
   in {
     packages.zsh = inputs.wrappers.wrappers.zsh.wrap {
       inherit pkgs;
@@ -58,33 +64,56 @@
         flake = "hx ~/dotfiles/flake.nix";
         br = lib.getExe pkgs.broot;
         rebuild = "cd ~/Projects/nixos 2>/dev/null && nh os switch .#nixos-btw";
+
+        g = "git";
+        ga = "git add";
+        gaa = "git add --all";
+        gc = "git commit -v";
+        gcm = "git commit -m";
+        gco = "git checkout";
+        gd = "git diff";
+        gl = "git pull";
+        gp = "git push";
+        gst = "git status";
       };
 
       zshrc.content = ''
         ${sessionVariablesZsh}
 
         setopt autocd
+        setopt HIST_IGNORE_DUPS
+        setopt SHARE_HISTORY
 
         export NH_FLAKE="${homeDirectory}/Projects/nixos"
-        export ZSH="${pkgs.oh-my-zsh}/share/oh-my-zsh"
         export PATH="${homeDirectory}/.cargo/bin:${homeDirectory}/.local/bin:$PATH"
 
-        plugins=(git)
+        PS1="%B%F{red}[%F{yellow}%n%F{green}@%F{blue}%M %F{magenta}%~%F{red}]%f$ %b"
 
-        source "$ZSH/oh-my-zsh.sh"
+        # Source build-time generated init scripts from the Nix store
+        source ${zoxideZshInit}
+        source ${irisZshInit}
 
-        PS1="%B%{$fg[red]%}[%{$fg[yellow]%}%n%{$fg[green]%}@%{$fg[blue]%}%M %{$fg[magenta]%}%~%{$fg[red]%}]%{$reset_color%}$ %b"
-
-        eval "$(${lib.getExe pkgs.zoxide} init zsh)"
-
+        # Cached compinit using proper Nix multiline escaping (''${...)
         autoload -Uz compinit
-        compinit
+        if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+          compinit -C -u
+        else
+          compinit -u
+        fi
 
-        source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
         source ${pkgs.zsh-fzf-history-search}/share/zsh-fzf-history-search/zsh-fzf-history-search.plugin.zsh
         source ${pkgs.zsh-nix-shell}/share/zsh-nix-shell/nix-shell.plugin.zsh
         source ${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-        source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+
+        function _lazy_load_zvm() {
+          zle -D _lazy_load_zvm
+          source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+          zvm_init
+          zle vi-cmd-mode
+        }
+        zle -N _lazy_load_zvm
+        bindkey -M emacs '^[' _lazy_load_zvm
+        bindkey -M viins '^[' _lazy_load_zvm
       '';
     };
   };

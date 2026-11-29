@@ -25,6 +25,7 @@
 0.0.0.0 2jav.net
 0.0.0.0 2ola.pro
 0.0.0.0 3xvn.pro
+0.0.0.0 thotsauce.app
 0.0.0.0 444live.link
 0.0.0.0 567live.online
 0.0.0.0 567live.win

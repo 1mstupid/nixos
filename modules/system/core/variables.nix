@@ -4,6 +4,8 @@
       GH_CONFIG_DIR = "$HOME/.local/state/gh";
       NH_FLAKE = "$HOME/Projects/nixos";
       PULSE_COOKIE = "$HOME/.cache/pulse-cookie";
+      NO_AT_BRIDGE = "0";
+      GTK_A11Y = "atspi";
 
       XDG_DATA_DIRS = [
         "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
@@ -60,21 +62,21 @@
         "image/webp" = "imv.desktop";
 
         # Audio
-        "audio/aac" = "mpv.desktop";
-        "audio/ac3" = "mpv.desktop";
-        "audio/flac" = "mpv.desktop";
-        "audio/mp4" = "mpv.desktop";
-        "audio/m4a" = "mpv.desktop";
-        "audio/mpeg" = "mpv.desktop";
-        "audio/ogg" = "mpv.desktop";
-        "audio/opus" = "mpv.desktop";
-        "audio/wav" = "mpv.desktop";
-        "audio/x-aiff" = "mpv.desktop";
-        "audio/x-m4a" = "mpv.desktop";
-        "audio/x-matroska" = "mpv.desktop";
-        "audio/x-ms-wma" = "mpv.desktop";
-        "audio/x-wav" = "mpv.desktop";
-        "audio/webm" = "mpv.desktop";
+        "audio/aac" = "mpc.desktop";
+        "audio/ac3" = "mpc.desktop";
+        "audio/flac" = "mpc.desktop";
+        "audio/mp4" = "mpc.desktop";
+        "audio/m4a" = "mpc.desktop";
+        "audio/mpeg" = "mpc.desktop";
+        "audio/ogg" = "mpc.desktop";
+        "audio/opus" = "mpc.desktop";
+        "audio/wav" = "mpc.desktop";
+        "audio/x-aiff" = "mpc.desktop";
+        "audio/x-m4a" = "mpc.desktop";
+        "audio/x-matroska" = "mpc.desktop";
+        "audio/x-ms-wma" = "mpc.desktop";
+        "audio/x-wav" = "mpc.desktop";
+        "audio/webm" = "mpc.desktop";
 
         # Video
         "video/3gpp" = "mpv.desktop";

@@ -14,6 +14,7 @@
         zellij
         nvim
         alacritty
+        neru
         scripts
       ];
     in {
@@ -23,8 +24,12 @@
         lazygit
         gh
         fd
+        at-spi2-core
+        at-spi2-atk
+        atk
         fzf
         jq
+        inputs'.iris.packages.default
         nvd
         nix-output-monitor
       ];

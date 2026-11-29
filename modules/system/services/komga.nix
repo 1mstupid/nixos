@@ -1,8 +1,8 @@
-{ ... }: {
-  flake.nixosModules.komga = { ... }: {
-    users.groups.media = { };
+{...}: {
+  flake.nixosModules.komga = {...}: {
+    users.groups.media = {};
 
-    users.users.komga.extraGroups = [ "media" ];
+    users.users.komga.extraGroups = ["media"];
 
     systemd.tmpfiles.rules = [
       "d /srv/media        2775 root media -"
@@ -16,7 +16,7 @@
 
       settings = {
         "server.port" = 25600;
-        "server.address" = "127.0.0.1";
+        "server.address" = "0.0.0.0";
       };
     };
 
