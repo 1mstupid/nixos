@@ -39,13 +39,7 @@
       lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") sessionVariables
     );
 
-    irisPkg = inputs.iris.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
     # Properly escaped build-time script generation
-    irisZshInit = pkgs.runCommand "iris-zsh-init.zsh" {} ''
-      ${lib.getExe irisPkg} init zsh > ''$out
-    '';
-
     zoxideZshInit = pkgs.runCommand "zoxide-zsh-init.zsh" {} ''
       ${lib.getExe pkgs.zoxide} init zsh > ''$out
     '';
@@ -63,7 +57,7 @@
         hm = "hx ~/dotfiles/modules/home/home.nix";
         flake = "hx ~/dotfiles/flake.nix";
         br = lib.getExe pkgs.broot;
-        rebuild = "cd ~/Projects/nixos 2>/dev/null && nh os switch .#nixos-btw";
+        rebuild = "cd ~/Projects/nixos 2>/dev/null && nh os switch -H nixos-btw";
 
         g = "git";
         ga = "git add";
@@ -91,7 +85,6 @@
 
         # Source build-time generated init scripts from the Nix store
         source ${zoxideZshInit}
-        source ${irisZshInit}
 
         # Cached compinit using proper Nix multiline escaping (''${...)
         autoload -Uz compinit

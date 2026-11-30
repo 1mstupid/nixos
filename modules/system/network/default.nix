@@ -1,7 +1,12 @@
 {moduleWithSystem, ...}: {
   flake.nixosModules.network = moduleWithSystem (
-    {...}: {
+    {
+      config,
+      pkgs,
+      ...
+    }: {
       networking.hostName = "waltz";
+
       networking.networkmanager = {
         enable = true;
         dns = "systemd-resolved";
@@ -10,15 +15,12 @@
       networking.firewall = {
         enable = true;
         allowPing = false;
+        checkReversePath = "loose";
       };
 
       networking.nameservers = [
         "1.1.1.1"
         "9.9.9.9"
-      ];
-
-      networking.hostFiles = [
-        ./hosts.txt
       ];
 
       services.resolved = {
@@ -32,6 +34,10 @@
       };
 
       systemd.services.NetworkManager-wait-online.enable = false;
+
+      networking.hostFiles = [
+        ./hosts.txt
+      ];
     }
   );
 }

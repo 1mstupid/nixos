@@ -20,7 +20,6 @@
 
     # apps
     neru.url = "github:y3owk1n/neru";
-    iris.url = "github:versenilvis/iris/main";
     helium-flake = {
       url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -55,10 +54,6 @@
     };
     nova = {
       url = "github:Yazelix/nova/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    millennium = {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mpv.url = "github:1mstupid/mpv";

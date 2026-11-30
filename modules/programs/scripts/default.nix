@@ -7,7 +7,6 @@
     scriptNames = [
       "network"
       "record"
-      "mpv-single"
       "screenshot"
       "hypr-reload"
       "wallpaper-theme"

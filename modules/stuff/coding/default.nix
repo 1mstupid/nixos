@@ -29,7 +29,6 @@
         atk
         fzf
         jq
-        inputs'.iris.packages.default
         nvd
         nix-output-monitor
       ];

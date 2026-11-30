@@ -20,6 +20,7 @@
       pamixer
       usbutils
       tree
+      kdePackages.qtmultimedia
       socat
       galaxy-buds-client
       ddcutil
