@@ -122,17 +122,37 @@
     # Zellij configuration
 
     zellijConfig = pkgs.writeText "config.kdl" ''
-      // General
+      // general
       scrollback_editor "nvim"
       show_startup_tips false
 
-      // Dynamic external theme
+      // dynamic external theme
       theme_dir "/home/waltz/.local/state/zellij/theme"
       theme "zellij"
+      // appearance
+      ui {
+          pane_frames {
+              rounded_corners true
+              hide_session_name true
+              border_style "single"
+              border_top "single"
+              border_right "single"
+              border_bottom "single"
+              border_left "single"
+              border_rounded_corners true
+              floating_border_style "double"
+              floating_border_top "double"
+              floating_border_right "double"
+              floating_border_bottom "double"
+              floating_border_left "double"
+              floating_border_rounded_corners true
+          }
+      }
 
-      // Zellij desktop terminal settings
+
+      // zellij desktop terminal settings
       terminal {
-          font "Maple Mono NL NF"
+          font "maple mono nl nf"
           font_size 12
           line_height 1.1
           padding 14
