@@ -1,10 +1,7 @@
-{
-  self,
-  inputs,
-  ...
-}: {
+{...}: {
   flake.nixosModules.firefox = {pkgs, ...}: let
     userChromeCss = ./chrome/userChrome.css;
+    # tridactylRc = ./tridactyl/tridactylrc;
     profilesIni = pkgs.writeText "profiles.ini" ''
       [General]
       StartWithLastProfile=1
@@ -21,9 +18,12 @@
     ];
 
     systemd.user.tmpfiles.rules = [
+      "d %h/.mozilla/firefox/default 0755 - - -"
       "d %h/.mozilla/firefox/default/chrome 0755 - - -"
       "L+ %h/.mozilla/firefox/default/chrome/userChrome.css - - - - ${userChromeCss}"
-      "L+ %h/.mozilla/firefox/profiles.ini - - - - ${profilesIni}"
+      "L %h/.mozilla/firefox/profiles.ini - - - - ${profilesIni}"
+      # "d %h/.config/tridactyl 0755 - - -"
+      # "L+ %h/.config/tridactyl/tridactylrc - - - - ${tridactylRc}"
     ];
 
     programs.firefox = {
@@ -37,6 +37,14 @@
       ];
 
       preferences = {
+        # Startup & session behavior (prevent crash/WM-kill session restore)
+        "browser.startup.page" = 1;
+        "browser.sessionstore.resume_from_crash" = false;
+        "browser.sessionstore.max_tabs_undo" = 0;
+        "browser.sessionstore.max_windows_undo" = 0;
+        "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads" = true;
+        "privacy.clearOnShutdown_v2.sessions" = true;
+
         # Anti-fingerprinting & privacy
         "network.http.referer.XOriginTrimmingPolicy" = 2;
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -45,10 +53,15 @@
         "dom.battery.enabled" = false;
         "device.sensors.enabled" = false;
         "network.prefetch-next" = false;
+        "browser.send_pings" = false;
+        "media.peerconnection.ice.default_address_only" = true;
+        "dom.security.https_only_mode_send_http_background_request" = false;
         "security.webauth.u2f" = true;
         "security.webauth.webauthn" = true;
 
-        # UI & background debloating
+        # UI, telemetry & background debloating
+        "datareporting.healthreport.uploadEnabled" = false;
+        "app.normandy.enabled" = false;
         "browser.ml.chat.enabled" = false;
         "browser.ml.enable" = false;
         "browser.tabs.firefox-view" = false;
@@ -61,7 +74,7 @@
 
       policies = {
         ExtensionSettings = {
-          "" = {
+          "ATBC@EasonWong" = {
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/adaptive-tab-bar-colour/latest.xpi";
             installation_mode = "force_installed";
           };
@@ -79,6 +92,8 @@
           };
         };
 
+        DisableAppUpdate = true;
+        DisableSystemAddonUpdates = true;
         DisableTelemetry = true;
         DisableFormHistory = true;
         PasswordManagerEnabled = false;
@@ -96,6 +111,7 @@
         DisablePocket = true;
         DisplayBookmarksToolbar = "never";
         HttpsOnlyMode = "force_enabled";
+        NewTabPage = false;
 
         EnableTrackingProtection = {
           Value = true;
@@ -113,12 +129,12 @@
 
         SanitizeOnShutdown = {
           History = true;
-          Cookies = true;
+          Cookies = false;
           Downloads = true;
           Cache = true;
           FormData = true;
           Sessions = true;
-          SiteSettings = true;
+          SiteSettings = false;
           OfflineApps = true;
           Locked = true;
         };

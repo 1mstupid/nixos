@@ -118,6 +118,7 @@
     };
   in {
     environment.systemPackages = [
+      pkgs.rmpc
       pkgs.mpd
       pkgs.mpc
       mpcDesktopItem

@@ -24,9 +24,9 @@
         lazygit
         gh
         yazi
+        python3
         fd
         fzf
-        python315
         ripgrep
         jq
         nvd

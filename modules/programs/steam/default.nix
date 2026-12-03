@@ -5,6 +5,7 @@
       pkgs,
       ...
     }: {
+      hardware.graphics.enable32bit = true;
       programs.steam = {
         enable = true;
 

@@ -23,7 +23,11 @@
         histSize = 10000;
       };
       users.defaultUserShell = pkgs.zsh;
-      environment.systemPackages = [pkgs.zoxide];
+      # Added pkgs.atuin so the CLI is available in PATH
+      environment.systemPackages = [
+        pkgs.zoxide
+        pkgs.atuin
+      ];
     }
   );
 
@@ -40,9 +44,16 @@
       lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") sessionVariables
     );
 
-    # Properly escaped build-time script generation
+    # Build-time init script generation
     zoxideZshInit = pkgs.runCommand "zoxide-zsh-init.zsh" {} ''
       ${lib.getExe pkgs.zoxide} init zsh > ''$out
+    '';
+
+    atuinZshInit = pkgs.runCommand "atuin-zsh-init.zsh" {} ''
+      export HOME="$TMPDIR"
+      export XDG_CONFIG_HOME="$TMPDIR/.config"
+      export XDG_DATA_HOME="$TMPDIR/.local/share"
+      ${lib.getExe pkgs.atuin} init zsh > ''$out
     '';
   in {
     packages.zsh = inputs.wrappers.wrappers.zsh.wrap {
@@ -96,7 +107,8 @@
           compinit -u
         fi
 
-        source ${pkgs.zsh-fzf-history-search}/share/zsh-fzf-history-search/zsh-fzf-history-search.plugin.zsh
+        # Replaced zsh-fzf-history-search with Atuin
+        source ${atuinZshInit}
         source ${pkgs.zsh-nix-shell}/share/zsh-nix-shell/nix-shell.plugin.zsh
         source ${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
 
@@ -104,6 +116,12 @@
           zle -D _lazy_load_zvm
           source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
           zvm_init
+
+          # Re-bind Atuin after zsh-vi-mode initializes so viins/vicmd don't clobber Ctrl+R
+          bindkey -M viins '^R' atuin-search
+          bindkey -M vicmd '^R' atuin-search
+          bindkey -M vicmd '/' atuin-search
+
           zle vi-cmd-mode
         }
         zle -N _lazy_load_zvm

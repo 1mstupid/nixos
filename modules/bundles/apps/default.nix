@@ -8,7 +8,6 @@
     {inputs', ...}: {pkgs, ...}: {
       imports = with self.nixosModules; [
         hyprland
-        steam
         firefox
       ];
 
