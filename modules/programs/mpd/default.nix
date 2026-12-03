@@ -125,12 +125,10 @@
       mpdUserService
     ];
 
-    systemd.services.mpd.enable = false;
-
     systemd.user.services.mpd = {
+      enable = true;
       description = "Music Player Daemon";
       wantedBy = ["default.target"];
-
       after = [
         "pipewire.service"
         "wireplumber.service"
