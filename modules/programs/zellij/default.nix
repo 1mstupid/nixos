@@ -69,13 +69,6 @@
       wasmName = "ghost";
     };
 
-    # Monocle plugin
-    monocle = mkWasmPlugin {
-      pname = "monocle";
-      src = inputs.monocle;
-      wasmName = "monocle";
-    };
-
     # Harpoon plugin
     harpoon = mkWasmPlugin {
       pname = "harpoon";
@@ -94,7 +87,7 @@
             plugin location="file:${zjstatus}/bin/zjstatus.wasm" {
               format_left "{mode} #[fg=#89B4FA,bold]{session}"
               format_center "{tabs}"
-              format_right "{command_git_branch} {datetime}"
+              format_right "{pipe_nvim_status} {command_git_branch} {datetime}"
 
               border_enabled "false"
 
@@ -105,6 +98,10 @@
               // Clean text-only tabs with subtle dot indicators
               tab_normal    "#[fg=#6c7086] ○ {name} "
               tab_active    "#[fg=#a6e3a1,bold] ● {name} "
+
+              // Neovim Pipe status widget integration
+              pipe_nvim_status_format "#[fg=#a6e3a1,bold]{output}"
+              pipe_nvim_status_rendermode "dynamic"
 
               command_git_branch_command "git rev-parse --abbrev-ref HEAD"
               command_git_branch_format "#[fg=#89b4fa]  {stdout} "
@@ -118,7 +115,6 @@
         }
       }
     '';
-
     # Zellij configuration
 
     zellijConfig = pkgs.writeText "config.kdl" ''
@@ -128,7 +124,9 @@
 
       // dynamic external theme
       theme_dir "/home/waltz/.local/state/zellij/theme"
+      pane_frame_style "full"
       theme "zellij"
+      support_kitty_keyboard_protocol true
       // appearance
       ui {
           pane_frames {
@@ -178,6 +176,13 @@
               bind "Ctrl Space" {
                   SwitchToMode "tmux"
               }
+          }
+          shared_except "locked" {
+              bind "Ctrl g" { SwitchToMode "locked"; }
+              bind "Ctrl Space" { SwitchToMode "tmux"; }
+          }
+          locked {
+              bind "Ctrl g" { SwitchToMode "normal"; }
           }
 
           // Vim navigation plugin
@@ -373,33 +378,29 @@
                   Detach
               }
 
-              // Monocle floating plugin
-              bind "F1" {
-                  LaunchOrFocusPlugin "file:${monocle}/share/zellij/plugins/monocle.wasm" {
-                      floating true
-                  }
-                  SwitchToMode "normal"
-              }
-
-              // Monocle in-place plugin
-              bind "Alt m" {
-                  LaunchPlugin "file:${monocle}/share/zellij/plugins/monocle.wasm" {
-                      in_place true
-                      kiosk true
-                  }
-                  SwitchToMode "normal"
-              }
-
               // Ghost
-              bind "e" {
-                  LaunchOrFocusPlugin "file:${ghost}/share/zellij/plugins/ghost.wasm" {
-                      floating true
-                      move_to_focused_tab true
-                      shell "zsh"
-                      shell_flag "-ic"
-                  }
-                  SwitchToMode "normal"
-              }
+            bind "e" {
+                LaunchOrFocusPlugin "file:${ghost}/share/zellij/plugins/ghost.wasm" {
+                    floating true
+
+                    // Ghost config 
+                    shell "zsh"      // required ("bash", "fish", "zsh")
+                    shell_flag "-ic" // required ("-ic",  "-c",    "-ic")
+
+                    // optional config
+                    // ghost_launcher "GhostLauncher" // name of the Ghost launcher pane (default GhostLauncher)
+                    // debug false                    // display debug info, config, parse command etc
+                    // embedded false                 // spawned command pane will be embedded instead of floating pane
+
+
+                    // NOTE: using 'r#"' and '"#' rust like multi string delimeter
+                    global_completion r#"
+                      rebuild
+
+          
+                    "#
+                }
+            }
 
               // Harpoon
               bind "a" {
@@ -450,7 +451,6 @@
 
     # Individual plugin packages
     packages.ghost = ghost;
-    packages.monocle = monocle;
     packages.harpoon = harpoon;
   };
 }

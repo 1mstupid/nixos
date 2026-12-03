@@ -2,17 +2,16 @@
   inputs,
   moduleWithSystem,
   ...
-}:
-{
-  flake.nixosModules.hx = moduleWithSystem (
-    { self' }: {
+}: {
+  flake.nixosModules.helix = moduleWithSystem (
+    {self'}: {
       environment.systemPackages = with self'.packages; [
         hx
       ];
     }
   );
 
-  perSystem = { pkgs, ... }: {
+  perSystem = {pkgs, ...}: {
     packages.hx = inputs.wrappers.wrappers.helix.wrap {
       inherit pkgs;
 
@@ -82,7 +81,7 @@
             p = ":clipboard-paste-replace";
             y = "yank_to_clipboard";
             d = "delete_selection";
-            C-c = [ "yank_to_clipboard" ];
+            C-c = ["yank_to_clipboard"];
 
             space = {
               v = ":clipboard-paste-replace";
@@ -104,7 +103,7 @@
               "spinner"
             ];
 
-            center = [ ];
+            center = [];
 
             right = [
               "diagnostics"

@@ -81,8 +81,6 @@
         export NH_FLAKE="${homeDirectory}/Projects/nixos"
         export PATH="${homeDirectory}/.cargo/bin:${homeDirectory}/.local/bin:$PATH"
 
-        PS1="%B%F{red}[%F{yellow}%n%F{green}@%F{blue}%M %F{magenta}%~%F{red}]%f$ %b"
-
         # Source build-time generated init scripts from the Nix store
         source ${zoxideZshInit}
 

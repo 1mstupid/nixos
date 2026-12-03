@@ -1,5 +1,5 @@
 {
-  description = "I'm going to kill myself, I didn't :) Yet. T_T ";
+  description = "The AI's don't take jokes lightly as it seems";
   inputs = {
     # nix
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -36,10 +36,6 @@
       url = "github:voidarclabs/woomer";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    monocle = {
-      url = "github:imsnif/monocle";
-      flake = false;
-    };
     ghost = {
       url = "github:vdbulcke/ghost";
       flake = false;
@@ -52,20 +48,10 @@
       url = "github:dj95/zjstatus";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nova = {
-      url = "github:Yazelix/nova/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     mpv.url = "github:1mstupid/mpv";
     mpv.flake = false;
     nvim = {
       url = "github:1mstupid/nvim";
-    };
-    zapfast = {
-      type = "github";
-      owner = "crmne";
-      repo = "zapfast";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     # flake-parts
     flake-parts.url = "github:hercules-ci/flake-parts";

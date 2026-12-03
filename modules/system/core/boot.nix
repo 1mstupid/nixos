@@ -16,23 +16,7 @@
     boot = {
       loader.systemd-boot.enable = true;
       loader.efi.canTouchEfiVariables = true;
-
-      # loader.nerv = {
-      #   enable = true;
-      #   plymouth.enable = true;
-      #   settings = {
-      #     timeout = 8;
-      #     bls-limit = 5;
-      #   };
-      #
-      #   entries = [
-      #     {
-      #       title = "SYSTEMD-BOOT";
-      #       subtitle = "fallback menu";
-      #       path = ''\EFI\systemd\systemd-bootx64.efi'';
-      #     }
-      #   ];
-      # };
+      loader.timeout = 0;
 
       kernel.sysctl = {
         "fs.inotify.max_user_instances" = 524288;

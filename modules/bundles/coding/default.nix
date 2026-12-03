@@ -23,6 +23,7 @@
         devenv
         lazygit
         gh
+        yazi
         fd
         at-spi2-core
         at-spi2-atk

@@ -28,7 +28,8 @@
         trusted-public-keys = [
           "tg-owt.cachix.org-1:lp0BukIhSK3EIyLcDhDZ5zABgT48nmNp6t4SnZ0wr8w="
         ];
-        cores = 6;
+        cores = 4;
+        max-jobs = 1;
         eval-cache = true;
         nix-path = ["nixpkgs=${inputs.nixpkgs}"];
         experimental-features = [
