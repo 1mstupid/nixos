@@ -84,7 +84,8 @@
         export NH_FLAKE="${homeDirectory}/Projects/nixos"
         export PATH="${homeDirectory}/.cargo/bin:${homeDirectory}/.local/bin:$PATH"
 
-        # Source build-time generated init scripts from the Nix store
+        ${lib.getExe pkgs.bunnyfetch}
+
         source ${zoxideZshInit}
 
         # Cached compinit using proper Nix multiline escaping (''${...)
