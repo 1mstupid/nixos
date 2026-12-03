@@ -1,4 +1,8 @@
-{self, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   flake.nixosModules.core = {pkgs, ...}: let
     modules = with self.nixosModules; [
       user
@@ -11,6 +15,7 @@
   in {
     imports =
       [
+        inputs.sops-nix.nixosModules.sops
         ../../../hardware/hardware-configuration.nix
       ]
       ++ modules;

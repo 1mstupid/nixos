@@ -1,5 +1,5 @@
-{ ... }: {
-  flake.nixosModules.amdDrivers = { pkgs, ... }: {
+{...}: {
+  flake.nixosModules.amdDrivers = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
       mesa
       rocmPackages.rocm-smi
@@ -9,11 +9,9 @@
     hardware = {
       graphics = {
         enable = true;
-        enable32Bit = true;
         extraPackages = with pkgs; [
           libva-vdpau-driver
           libvdpau-va-gl
-          rocmPackages.clr.icd
         ];
       };
       amdgpu = {

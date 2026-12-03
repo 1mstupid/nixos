@@ -64,6 +64,7 @@
         # Audio
         "audio/aac" = "mpc.desktop";
         "audio/ac3" = "mpc.desktop";
+        "audio/m3u" = "mpc.desktop";
         "audio/flac" = "mpc.desktop";
         "audio/mp4" = "mpc.desktop";
         "audio/m4a" = "mpc.desktop";

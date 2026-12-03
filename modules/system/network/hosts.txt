@@ -246,6 +246,8 @@
 0.0.0.0 cwow.org
 0.0.0.0 dam69.com
 0.0.0.0 dam69.me
+0.0.0.0 www.youtube.com
+0.0.0.0 www.music.youtube.com
 0.0.0.0 dam69.pro
 0.0.0.0 dam69.xyz
 0.0.0.0 damconuong.cc
