@@ -77,6 +77,8 @@
         setopt autocd
         setopt HIST_IGNORE_DUPS
         setopt SHARE_HISTORY
+        setopt PROMPT_SUBST
+        PROMPT='%F{blue}%1~%f %F{%(?.green.red)}❯%f '
 
         export NH_FLAKE="${homeDirectory}/Projects/nixos"
         export PATH="${homeDirectory}/.cargo/bin:${homeDirectory}/.local/bin:$PATH"

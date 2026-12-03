@@ -18,6 +18,5 @@
       ];
     };
     services.seatd.enable = true;
-    security.polkit.enable = true;
   };
 }

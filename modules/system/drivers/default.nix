@@ -22,10 +22,6 @@
       };
     };
 
-    boot.kernelParams = [
-      "amdgpu.ppfeaturemask=0xffffffff"
-    ];
-
     systemd.tmpfiles.rules = [
       "L+ /opt/rocm - - - - ${pkgs.rocmPackages.clr}"
     ];

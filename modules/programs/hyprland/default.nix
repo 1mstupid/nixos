@@ -33,8 +33,6 @@
           seatd.enable = true;
         };
 
-        security.polkit.enable = true;
-
         environment.systemPackages = with pkgs; [
           gsettings-desktop-schemas
           glib

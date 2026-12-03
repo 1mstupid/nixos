@@ -9,9 +9,7 @@
     lib,
     ...
   }: {
-    services.gnome.gnome-keyring.enable = true;
     security.pam.services.quickshell = {};
-    security.pam.services.greetd.enableGnomeKeyring = true;
 
     boot = {
       loader.systemd-boot.enable = true;
