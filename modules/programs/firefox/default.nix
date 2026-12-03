@@ -3,30 +3,50 @@
   inputs,
   ...
 }: {
-  flake.nixosModules.firefox = {pkgs, ...}: {
-    # Install KeePassXC system-wide
+  flake.nixosModules.firefox = {pkgs, ...}: let
+    userChromeCss = ./chrome/userChrome.css;
+    profilesIni = pkgs.writeText "profiles.ini" ''
+      [General]
+      StartWithLastProfile=1
+
+      [Profile0]
+      Name=default
+      IsRelative=1
+      Path=default
+      Default=1
+    '';
+  in {
     environment.systemPackages = with pkgs; [
       keepassxc
+    ];
+
+    systemd.user.tmpfiles.rules = [
+      "d %h/.mozilla/firefox/default/chrome 0755 - - -"
+      "L+ %h/.mozilla/firefox/default/chrome/userChrome.css - - - - ${userChromeCss}"
+      "L+ %h/.mozilla/firefox/profiles.ini - - - - ${profilesIni}"
     ];
 
     programs.firefox = {
       enable = true;
       package = pkgs.firefox-bin;
 
-      # Allow Firefox to communicate with the local KeePassXC desktop app
+      # Register both KeePassXC and Tridactyl native messengers
       nativeMessagingHosts.packages = with pkgs; [
         keepassxc
+        tridactyl-native
       ];
 
-      # High-value privacy tweaks & UI/AI debloating
       preferences = {
         # Anti-fingerprinting & privacy
         "network.http.referer.XOriginTrimmingPolicy" = 2;
+        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
         "webgl.disabled" = true;
         "geo.enabled" = false;
         "dom.battery.enabled" = false;
         "device.sensors.enabled" = false;
         "network.prefetch-next" = false;
+        "security.webauth.u2f" = true;
+        "security.webauth.webauthn" = true;
 
         # UI & background debloating
         "browser.ml.chat.enabled" = false;
@@ -39,35 +59,12 @@
         "browser.aboutConfig.showWarning" = false;
       };
 
-      # Enterprise policies for hardening, extensions, and debloating
       policies = {
-        Homepage = {
-          URL = "https://4get.nadeko.net";
-          Locked = true;
-          StartPage = "homepage";
-        };
-        SearchEngines = {
-          Default = "4get";
-          PreventInstalls = true;
-          Remove = [
-            "Google"
-            "Bing"
-            "Amazon.com"
-            "eBay"
-            "Wikipedia (en)"
-          ];
-          Add = [
-            {
-              Name = "4get";
-              URLTemplate = "https://4get.nadeko.net/web?s={searchTerms}";
-              Method = "GET";
-              IconURL = "https://4get.nadeko.net/favicon.ico";
-              Alias = "@4get";
-              Description = "4get privacy metasearch (nadeko.net)";
-            }
-          ];
-        };
         ExtensionSettings = {
+          "" = {
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/adaptive-tab-bar-colour/latest.xpi";
+            installation_mode = "force_installed";
+          };
           "uBlock0@raymondhill.net" = {
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
             installation_mode = "force_installed";
@@ -76,9 +73,12 @@
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/keepassxc-browser/latest.xpi";
             installation_mode = "force_installed";
           };
+          "tridactyl.vim@cmcaine.co.uk" = {
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/tridactyl-vim/latest.xpi";
+            installation_mode = "force_installed";
+          };
         };
 
-        # Telemetry, credentials, and account stripping
         DisableTelemetry = true;
         DisableFormHistory = true;
         PasswordManagerEnabled = false;
@@ -91,7 +91,6 @@
         DisableFeedbackCommands = true;
         DontCheckDefaultBrowser = true;
 
-        # Network & UI hardening
         NetworkPrediction = false;
         CaptivePortal = false;
         DisablePocket = true;
@@ -117,14 +116,13 @@
           Cookies = true;
           Downloads = true;
           Cache = true;
-          FormDATA = true;
+          FormData = true;
           Sessions = true;
           SiteSettings = true;
           OfflineApps = true;
           Locked = true;
         };
 
-        # New Tab, URL bar, and onboarding debloating
         FirefoxHome = {
           Search = true;
           TopSites = false;
@@ -150,6 +148,34 @@
           SkipOnboarding = true;
           MoreFromMozilla = false;
           Locked = true;
+        };
+
+        Homepage = {
+          URL = "https://4get.nadeko.net";
+          Locked = true;
+          StartPage = "homepage";
+        };
+
+        SearchEngines = {
+          Default = "4get";
+          PreventInstalls = true;
+          Remove = [
+            "Google"
+            "Bing"
+            "Amazon.com"
+            "eBay"
+            "Wikipedia (en)"
+          ];
+          Add = [
+            {
+              Name = "4get";
+              URLTemplate = "https://4get.nadeko.net/web?s={searchTerms}";
+              Method = "GET";
+              IconURL = "https://4get.nadeko.net/favicon.ico";
+              Alias = "@4get";
+              Description = "4get privacy metasearch (nadeko.net)";
+            }
+          ];
         };
       };
     };

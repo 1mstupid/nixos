@@ -1,0 +1,28 @@
+#TabsToolbar {
+  visibility: collapse !important;
+}
+
+#tracking-protection-icon-container,
+#star-button-box,
+#identity-box,
+#urlbar-search-button {
+  display: none !important;
+}
+
+#nav-bar {
+  box-shadow: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  padding: 2px 6px !important;
+}
+
+#urlbar-background {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+}
+
+#back-button[disabled="true"],
+#forward-button[disabled="true"] {
+  display: none !important;
+}

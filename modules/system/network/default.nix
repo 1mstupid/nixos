@@ -35,9 +35,9 @@
 
       systemd.services.NetworkManager-wait-online.enable = false;
 
-      networking.hostFiles = [
-        ./hosts.txt
-      ];
+      # networking.hostFiles = [
+      #   ./hosts.txt
+      # ];
     }
   );
 }

@@ -92,7 +92,6 @@
         "video/x-msvideo" = "mpv.desktop";
         "video/x-ms-wmv" = "mpv.desktop";
 
-        # Text and source code
         "text/plain" = "nvim.desktop";
         "text/markdown" = "nvim.desktop";
         "text/html" = "nvim.desktop";
@@ -110,8 +109,8 @@
         "application/x-yaml" = "nvim.desktop";
 
         # Browser
-        "x-scheme-handler/http" = "helium.desktop";
-        "x-scheme-handler/https" = "helium.desktop";
+        "x-scheme-handler/http" = "firefox.desktop";
+        "x-scheme-handler/https" = "firefox.desktop";
 
         # Media handlers
         "x-scheme-handler/mpv" = "mpv-url-handler.desktop";
