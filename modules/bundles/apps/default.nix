@@ -9,7 +9,6 @@
       imports = with self.nixosModules; [
         hyprland
         steam
-        helium
         firefox
       ];
 

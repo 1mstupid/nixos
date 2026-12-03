@@ -13,12 +13,17 @@
   flake.nixosModules.settings = {...}: {
     programs.nh = {
       enable = true;
+      clean = {
+        enable = true;
+        extraArgs = "--keep-since 5d";
+      };
     };
 
     nix = {
       settings = {
         substituters = [
           "https://cache.nixos.org"
+          "https://tg-owt.cachix.org"
         ];
 
         trusted-substituters = [
@@ -29,7 +34,7 @@
           "tg-owt.cachix.org-1:lp0BukIhSK3EIyLcDhDZ5zABgT48nmNp6t4SnZ0wr8w="
         ];
         cores = 4;
-        max-jobs = 1;
+        max-jobs = 4;
         eval-cache = true;
         nix-path = ["nixpkgs=${inputs.nixpkgs}"];
         experimental-features = [
@@ -40,11 +45,6 @@
 
       optimise.automatic = true;
 
-      gc = {
-        automatic = true;
-        dates = "daily";
-        options = "--delete-older-than 5d";
-      };
     };
     nixpkgs = {
       config = {

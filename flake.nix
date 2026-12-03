@@ -3,13 +3,7 @@
   inputs = {
     # nix
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # San Francisco Fonts | Apple Fonts
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
     apple-fonts.inputs.nixpkgs.follows = "nixpkgs";
@@ -20,20 +14,12 @@
 
     # apps
     neru.url = "github:y3owk1n/neru";
-    helium-flake = {
-      url = "github:oxcl/nix-flake-helium-browser";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     umbriel = {
       url = "github:1mstupid/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland = {
       url = "github:1mstupid/hypr";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    woomer = {
-      url = "github:voidarclabs/woomer";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ghost = {
