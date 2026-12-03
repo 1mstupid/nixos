@@ -11,9 +11,9 @@
       ...
     }:
     { config, ... }: {
-      environment.systemPackages = with self'.packages; [
-        quickshell
-      ];
+      environment.systemPackages =
+        (with self'.packages; [quickshell])
+        ++ [pkgs.kdePackages.qtmultimedia];
     }
   );
   perSystem = { pkgs, ... }: {

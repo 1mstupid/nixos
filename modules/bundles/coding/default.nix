@@ -25,10 +25,9 @@
         gh
         yazi
         fd
-        at-spi2-core
-        at-spi2-atk
-        atk
         fzf
+        python315
+        ripgrep
         jq
         nvd
         nix-output-monitor

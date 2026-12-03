@@ -15,6 +15,9 @@
       playerctl
       pulseaudio
       pavucontrol
+      pamixer
+      bluez
+      galaxy-buds-client
     ];
 
     security.rtkit.enable = true;

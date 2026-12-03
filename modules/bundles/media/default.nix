@@ -17,6 +17,7 @@
       environment.systemPackages = with pkgs; [
         yt-dlp
         sound-theme-freedesktop
+        ffmpeg
       ];
     }
   );

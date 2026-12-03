@@ -19,6 +19,12 @@
 
       services.gnome.at-spi2-core.enable = true;
 
+      environment.systemPackages = with pkgs; [
+        at-spi2-core
+        at-spi2-atk
+        atk
+      ];
+
       services.neru = {
         enable = true;
         package = pkgs.neru;

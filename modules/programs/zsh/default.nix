@@ -23,6 +23,7 @@
         histSize = 10000;
       };
       users.defaultUserShell = pkgs.zsh;
+      environment.systemPackages = [pkgs.zoxide];
     }
   );
 

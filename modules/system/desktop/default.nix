@@ -42,6 +42,10 @@
         wl-clipboard
         cliphist
         wlsunset
+        ddcutil
+        gvfs
+        imv
+        libnotify
       ];
     }
   );
