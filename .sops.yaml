@@ -3,8 +3,7 @@ keys:
   - &host_key age1pcfumqaqrm363udlfx986cy82vxnaal7fzt08tdwul54lq3xp94s8y5etz
 
 creation_rules:
-  - path_regex: secrets/[^/]+\.(yaml|json|env|ini|conf)$
+  - path_regex: modules/system/.*\.(yaml|json|env|ini|conf)$
     key_groups:
       - age:
           - *user_key
-          - *host_key
