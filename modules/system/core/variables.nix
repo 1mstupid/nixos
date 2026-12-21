@@ -1,6 +1,7 @@
 {...}: {
   flake.nixosModules.variables = {pkgs, ...}: {
     environment.sessionVariables = {
+      NIX_REMOTE = "daemon";
       GH_CONFIG_DIR = "$HOME/.local/state/gh";
       NH_FLAKE = "$HOME/Projects/nixos";
       PULSE_COOKIE = "$HOME/.cache/pulse-cookie";
