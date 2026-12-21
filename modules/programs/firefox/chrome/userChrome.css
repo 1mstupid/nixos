@@ -1,18 +1,57 @@
+/* Hide tab bar completely */
 #TabsToolbar {
   visibility: collapse !important;
 }
 
+/* Strip all toolbar buttons, icons, and menus */
 #tracking-protection-icon-container,
 #star-button-box,
 #identity-box,
-#urlbar-search-button {
+#urlbar-search-button,
+#back-button,
+#forward-button,
+#PanelUI-button,
+#alltabs-button,
+#page-action-buttons {
   display: none !important;
 }
 
-#nav-bar {
-  box-shadow: none !important;
-  border-top: none !important;
+/* Collapse the entire top toolbox by default */
+#navigator-toolbox {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100 !important;
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease;
   border-bottom: none !important;
+}
+
+/* Slide down when hovering near the top or focusing the URL bar (Ctrl+L) */
+#navigator-toolbox:hover,
+#navigator-toolbox:focus-within {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Invisible 4px hover trigger strip at the very top of the viewport */
+#navigator-toolbox::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 101;
+}
+
+/* Minimal flat URL bar styling */
+#nav-bar {
+  background: var(--toolbar-bgcolor) !important;
+  box-shadow: none !important;
+  border: none !important;
   padding: 2px 6px !important;
 }
 
@@ -22,7 +61,8 @@
   border-radius: 4px !important;
 }
 
-#back-button[disabled="true"],
-#forward-button[disabled="true"] {
-  display: none !important;
+@-moz-document domain("4get.nadeko.net") {
+    noscript {
+        display: none !important;
+    }
 }

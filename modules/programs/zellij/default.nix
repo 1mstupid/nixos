@@ -150,12 +150,12 @@
 
       // zellij desktop terminal settings
       terminal {
-          font "maple mono nl nf"
+          font "udev gothic nf"
           font_size 12
           line_height 1.1
           padding 14
-          opacity 0.97
-          blur true
+          opacity 1
+          blur false
           cursor_style "bar"
       }
 
@@ -397,7 +397,7 @@
                     global_completion r#"
                       rebuild
 
-          
+        
                     "#
                 }
             }

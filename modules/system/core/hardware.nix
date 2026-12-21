@@ -1,8 +1,4 @@
-{
-  self,
-  inputs,
-  ...
-}: {
+{...}: {
   flake.nixosModules.hardware = {
     pkgs,
     lib,
@@ -11,19 +7,22 @@
     zramSwap = {
       enable = true;
       memoryPercent = 50;
-      priority = 5; # Higher priority (lower number or higher preference depending on kernel, but let's check standard NixOS priorities)
+      priority = 100;
     };
 
     swapDevices = [
       {
         device = "/swapfile";
         size = 16 * 1024;
-        priority = 10; # Lower priority (higher number means it gets used last)
+        priority = 5;
       }
     ];
+
     hardware = {
       i2c.enable = true;
+      uinput.enable = true;
       bluetooth = {
+        settings.General.Experimental = true;
         enable = true;
         powerOnBoot = true;
       };

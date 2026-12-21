@@ -6,6 +6,7 @@
   flake.nixosModules.coding = moduleWithSystem (
     {
       pkgs,
+      unfreePkgs,
       inputs',
       ...
     }: let
@@ -13,25 +14,31 @@
         git
         zellij
         nvim
-        alacritty
         neru
+        ghostty
         scripts
       ];
     in {
       imports = modules;
-      environment.systemPackages = with pkgs; [
-        devenv
-        lazygit
-        gh
-        yazi
-        python3
-        fd
-        fzf
-        ripgrep
-        jq
-        nvd
-        nix-output-monitor
-      ];
+      environment.systemPackages =
+        (with pkgs; [
+          devenv
+          lazygit
+          gh
+          yazi
+          python3
+          nodejs_latest
+          fd
+          fzf
+          ripgrep
+          jq
+          nvd
+          nix-output-monitor
+          opencode
+        ])
+        ++ [
+          unfreePkgs.antigravity-cli
+        ];
     }
   );
 }

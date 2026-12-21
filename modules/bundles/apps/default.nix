@@ -8,6 +8,7 @@
     {inputs', ...}: {pkgs, ...}: {
       imports = with self.nixosModules; [
         hyprland
+        steam
         firefox
       ];
 
@@ -23,6 +24,8 @@
       ];
       environment.systemPackages = with pkgs; [
         nchat
+        inputs'.quickshell.packages.default
+        ayugram-desktop
         libqalculate
         (callPackage ../../../packages/localsend-cli.nix {})
       ];

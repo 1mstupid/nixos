@@ -23,6 +23,7 @@
       unzip
       p7zip-rar
       tree
+      rembg
       usbutils
       lsof
       socat

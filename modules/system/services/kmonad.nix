@@ -1,8 +1,21 @@
 {...}: {
-  flake.nixosModules.kmonad = {pkgs, ...}: {
+  flake.nixosModules.kmonad = {pkgs, ...}: let
+    dev = "/dev/input/by-id/usb-SEMICO_USB_Gaming_Keyboard-event-kbd";
+    kmonadRunner = pkgs.writeShellScript "kmonad-runner" ''
+      while [ ! -e "${dev}" ]; do
+        sleep 1
+      done
+      exec ${pkgs.kmonad}/bin/kmonad /etc/kmonad/config.kbd
+    '';
+  in {
+    # Automatically restart waltz's user service when the SEMICO keyboard is plugged in
+    services.udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_SERIAL}=="*SEMICO*", RUN+="${pkgs.systemd}/bin/systemctl --machine=waltz@.host --user restart kmonad.service"
+    '';
+
     environment.etc."kmonad/config.kbd".text = ''
       (defcfg
-        input  (device-file "/dev/input/by-id/usb-SEMICO_USB_Gaming_Keyboard-event-kbd")
+        input  (device-file "${dev}")
         output (uinput-sink "kmonad output")
         fallthrough true
       )
@@ -40,24 +53,22 @@
       )
 
       (deflayer nav
-        _    brdn _    brup _    _    _    bspc home end
+        bspc brdn _    brup _    _    prnt bspc home end
         _    prev pp   next _    left down up   rght bspc
         _    _    _    _    _    _    _    caps pgdn pgup
         _
       )
     '';
 
-    systemd.services.kmonad = {
+    systemd.user.services.kmonad = {
       description = "KMonad keyboard remapping";
-      wantedBy = ["multi-user.target"];
-      after = ["systemd-udev-settle.service"];
-      wants = ["systemd-udev-settle.service"];
+      wantedBy = ["graphical-session.target"];
+      partOf = ["graphical-session.target"];
 
       serviceConfig = {
-        ExecStart = "${pkgs.kmonad}/bin/kmonad /etc/kmonad/config.kbd";
+        ExecStart = "${kmonadRunner}";
         Restart = "on-failure";
         RestartSec = 2;
-        User = "root";
       };
     };
   };

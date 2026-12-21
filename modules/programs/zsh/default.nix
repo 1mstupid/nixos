@@ -69,7 +69,7 @@
         hm = "hx ~/dotfiles/modules/home/home.nix";
         flake = "hx ~/dotfiles/flake.nix";
         br = lib.getExe pkgs.broot;
-        rebuild = "cd ~/Projects/nixos 2>/dev/null && nh os switch -H nixos-btw";
+        re = "cd ~/Projects/nixos 2>/dev/null && nh os switch -H nixos-btw";
 
         g = "git";
         ga = "git add";

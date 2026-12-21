@@ -63,9 +63,9 @@ visible_check_enabled = false
 "Right" = "action move_mouse_relative --dx=10 --dy=0"
 
 [hints.ui]
-font_size = 10
+font_size = 12
 font_family = ""                            
-border_radius = -1                          
+border_radius = 0                          
 padding_x = -1                              
 padding_y = -1                              
 border_width = 1
@@ -84,9 +84,9 @@ y_offset = 24
 width = 320                                 
 
 [hints.boundary_highlight]
-enabled = false
+enabled = true
 border_width = 1
-border_radius = -1                          
+border_radius = 6                          
 
 [hints.vision]
 detect_text = true
@@ -159,7 +159,7 @@ enable_gc = false
 [grid.ui]
 font_size = 10
 font_family = ""
-border_width = 1
+border_width = 0
 
 
 

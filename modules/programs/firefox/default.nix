@@ -12,9 +12,13 @@
       Path=default
       Default=1
     '';
+
+    itaImeDir = "/home/waltz/Projects/ita-ime-tracker";
+    itaImePort = 2222;
   in {
     environment.systemPackages = with pkgs; [
       keepassxc
+      python3
     ];
 
     systemd.user.tmpfiles.rules = [
@@ -22,9 +26,19 @@
       "d %h/.mozilla/firefox/default/chrome 0755 - - -"
       "L+ %h/.mozilla/firefox/default/chrome/userChrome.css - - - - ${userChromeCss}"
       "L %h/.mozilla/firefox/profiles.ini - - - - ${profilesIni}"
-      # "d %h/.config/tridactyl 0755 - - -"
+      # "d %h/.config/tridactyl 0755 - - - -"
       # "L+ %h/.config/tridactyl/tridactylrc - - - - ${tridactylRc}"
     ];
+
+    systemd.user.services.ita-ime-tracker = {
+      description = "Local ITA/IME Prep Tracker Server";
+      wantedBy = ["graphical-session.target"];
+      after = ["graphical-session.target"];
+      serviceConfig = {
+        ExecStart = "${pkgs.python3}/bin/python3 -m http.server ${toString itaImePort} --bind 127.0.0.1 --directory ${itaImeDir}";
+        Restart = "on-failure";
+      };
+    };
 
     programs.firefox = {
       enable = true;
@@ -65,6 +79,7 @@
         "browser.ml.chat.enabled" = false;
         "browser.ml.enable" = false;
         "browser.tabs.firefox-view" = false;
+        "javascript.enabled" = false;
         "extensions.htmlaboutaddons.recommendations.enabled" = false;
         "browser.newtabpage.activity-stream.feeds.topsites" = false;
         "browser.newtabpage.activity-stream.showSponsored" = false;
@@ -126,7 +141,6 @@
           Locked = true;
           Fallback = false;
         };
-
         SanitizeOnShutdown = {
           History = true;
           Cookies = false;
@@ -167,7 +181,7 @@
         };
 
         Homepage = {
-          URL = "https://4get.nadeko.net";
+          URL = "http://127.0.0.1:${toString itaImePort}/index.html";
           Locked = true;
           StartPage = "homepage";
         };

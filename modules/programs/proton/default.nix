@@ -11,16 +11,21 @@
     ];
 
     sops = {
-      defaultSopsFile = ./secrets/proton-wg.conf;
-      age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+      defaultSopsFile = ../../system/secrets/proton-wg.conf; # or ./secrets/proton-wg.conf if inside modules/system/secrets/
+      age.keyFile = "/home/waltz/.config/sops/age/keys.txt";
 
       secrets."proton_wg_conf" = {
         format = "binary";
-        sopsFile = ./secrets/proton-wg.conf;
+        sopsFile = ../../system/secrets/proton-wg.conf;
         owner = "root";
         group = "root";
         mode = "0400";
       };
+    };
+
+    systemd.services."wg-quick-wg-proton" = {
+      after = ["sops-install-secrets.service"];
+      wants = ["sops-install-secrets.service"];
     };
 
     networking.firewall.checkReversePath = "loose";

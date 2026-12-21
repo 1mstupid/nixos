@@ -3,14 +3,20 @@
     _module.args = {
       unfreePkgs = import inputs.nixpkgs {
         inherit system;
-        config.allowUnfree = true;
+        config = {
+          allowUnfree = true;
+          allowUnfreePredicate = pkg:
+            builtins.elem (inputs.nixpkgs.lib.getName pkg) [
+              "antigravity-cli"
+            ];
+        };
       };
       # Make flakeLocation universally addressable
       flakeLocation = builtins.getEnv "PWD";
     };
   };
 
-  flake.nixosModules.settings = {...}: {
+  flake.nixosModules.settings = {lib, ...}: {
     programs.nh = {
       enable = true;
       clean = {
@@ -37,9 +43,14 @@
 
       optimise.automatic = true;
     };
+
     nixpkgs = {
       config = {
         allowUnfree = true;
+        allowUnfreePredicate = pkg:
+          builtins.elem (lib.getName pkg) [
+            "antigravity-cli"
+          ];
       };
     };
   };

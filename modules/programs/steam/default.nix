@@ -1,11 +1,7 @@
 {moduleWithSystem, ...}: {
   flake.nixosModules.steam = moduleWithSystem (
-    {
-      inputs',
-      pkgs,
-      ...
-    }: {
-      hardware.graphics.enable32bit = true;
+    {pkgs, ...}: {
+      hardware.graphics.enable32Bit = true;
       programs.steam = {
         enable = true;
 

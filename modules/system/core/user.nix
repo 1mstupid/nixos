@@ -19,6 +19,7 @@
       shell = pkgs.zsh;
       extraGroups = [
         "input"
+        "uinput"
         "root"
         "seat"
         "i2c"

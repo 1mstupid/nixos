@@ -17,7 +17,9 @@
     ];
     fonts.packages = [
       pkgs.nerd-fonts.fira-mono
+      pkgs.nerd-fonts.gohufont
       pkgs.maple-mono.NL-NF
+      pkgs.udev-gothic-nf
       pkgs.sf-pro-nerd
       pkgs.sf-compact
     ];

@@ -43,10 +43,10 @@
         };
 
         font = {
-          normal.family = "Maple Mono NL NF";
-          bold.family = "Maple Mono NL NF";
-          italic.family = "Maple Mono NL NF";
-          bold_italic.family = "Maple Mono NL NF";
+          normal.family = "UDEV Gothic NF";
+          bold.family = "UDEV Gothic NF";
+          italic.family = "UDEV Gothic NF";
+          bold_italic.family = "UDEV Gothic NF";
           size = 12.0;
         };
 

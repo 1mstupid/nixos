@@ -52,6 +52,7 @@
 
       kernelModules = [
         "amdgpu"
+        "uinput"
         "ntsync"
         "i2c-dev"
         "v4l2loopback"
