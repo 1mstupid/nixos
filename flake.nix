@@ -14,8 +14,8 @@
 
     # apps
     neru.url = "github:y3owk1n/neru";
-    umbriel = {
-      url = "github:1mstupid/umbriel";
+    quickshell = {
+      url = "github:quickshell-mirror/quickshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland = {
@@ -45,7 +45,10 @@
     };
     # flake-parts
     flake-parts.url = "github:hercules-ci/flake-parts";
-    wrappers.url = "github:BirdeeHub/nix-wrapper-modules";
+    wrappers = {
+      url = "github:BirdeeHub/nix-wrapper-modules";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     import-tree.url = "github:denful/import-tree";
   };
 
