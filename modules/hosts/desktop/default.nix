@@ -5,7 +5,7 @@
 }: {
   flake.nixosConfigurations.nixos-btw = inputs.nixpkgs.lib.nixosSystem {
     modules = with self.nixosModules; [
-      gtk-overlay
+      # gtk-overlay # Uncomment if you need GTK3/GTK4 live CSS reload (forces full GTK rebuilds)
       desktop
       desktopConfig
       amdDrivers

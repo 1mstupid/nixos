@@ -17,7 +17,6 @@
     itaImePort = 2222;
   in {
     environment.systemPackages = with pkgs; [
-      keepassxc
       python3
     ];
 

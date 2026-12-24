@@ -35,10 +35,10 @@
 
         "net.ipv4.conf.all.accept_source_route" = 0;
         "net.ipv4.conf.all.accept_redirects" = 0;
-        "net.ipv4.conf.all.rp_filter" = 1;
         "net.ipv4.conf.default.accept_source_route" = 0;
         "net.ipv4.conf.default.accept_redirects" = 0;
-        "net.ipv4.conf.default.rp_filter" = 1;
+
+        "vm.page-cluster" = 0;
 
         "net.ipv4.icmp_echo_ignore_broadcasts" = 1;
         "net.ipv4.icmp_ignore_bogus_error_responses" = 1;
@@ -69,7 +69,6 @@
         "amdgpu.gpu_recovery=1"
         "mitigations=auto"
         "init_on_alloc=1"
-        "init_on_free=1"
         "slab_nomerge"
         "page_alloc.shuffle=1"
         "vsyscall=none"

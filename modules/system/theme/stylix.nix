@@ -32,7 +32,7 @@
 
     environment.variables = {
       XCURSOR_THEME = "Bibata-Modern-Classic";
-      XCURSOR_SIZE = "20";
+      XCURSOR_SIZE = "24";
     };
 
     stylix = {
@@ -49,7 +49,7 @@
 
       fonts = {
         serif = {
-          package = inputs.apple-fonts.packages.sf-pro-nerd;
+          package = pkgs.sf-pro-nerd;
           name = "SFProDisplay Nerd Font";
         };
 

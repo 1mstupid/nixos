@@ -5,6 +5,7 @@
 }: {
   flake.nixosModules.core = {pkgs, ...}: let
     modules = with self.nixosModules; [
+      secrets
       user
       variables
       bootloader
@@ -15,7 +16,6 @@
   in {
     imports =
       [
-        inputs.sops-nix.nixosModules.sops
         ../../../hardware/hardware-configuration.nix
       ]
       ++ modules;

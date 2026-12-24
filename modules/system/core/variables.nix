@@ -54,6 +54,15 @@
 
         # Documents
         "application/pdf" = "sioyek.desktop";
+        "application/epub+zip" = "sioyek.desktop";
+        "application/x-mobipocket-ebook" = "sioyek.desktop";
+        "application/x-fictionbook+xml" = "sioyek.desktop";
+        "application/x-cbz" = "sioyek.desktop";
+        "application/x-cbr" = "sioyek.desktop";
+        "application/x-cb7" = "sioyek.desktop";
+        "application/x-cbt" = "sioyek.desktop";
+        "application/x-djvu" = "sioyek.desktop";
+        "image/vnd.djvu" = "sioyek.desktop";
 
         # Images
         "image/gif" = "imv.desktop";

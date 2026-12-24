@@ -10,14 +10,6 @@
       priority = 100;
     };
 
-    swapDevices = [
-      {
-        device = "/swapfile";
-        size = 16 * 1024;
-        priority = 5;
-      }
-    ];
-
     hardware = {
       i2c.enable = true;
       uinput.enable = true;

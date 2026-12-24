@@ -3,9 +3,10 @@
     imports = with self.nixosModules; [
       kmonad
       syncthing
-      komga
+      # komga
       rqbit
       tailscale
+      # protonvpn
     ];
   };
 }

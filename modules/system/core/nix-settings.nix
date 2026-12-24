@@ -1,22 +1,5 @@
 {inputs, ...}: {
-  perSystem = {system, ...}: {
-    _module.args = {
-      unfreePkgs = import inputs.nixpkgs {
-        inherit system;
-        config = {
-          allowUnfree = true;
-          allowUnfreePredicate = pkg:
-            builtins.elem (inputs.nixpkgs.lib.getName pkg) [
-              "antigravity-cli"
-            ];
-        };
-      };
-      # Make flakeLocation universally addressable
-      flakeLocation = builtins.getEnv "PWD";
-    };
-  };
-
-  flake.nixosModules.settings = {lib, ...}: {
+  flake.nixosModules.settings = {...}: {
     programs.nh = {
       enable = true;
       clean = {
@@ -27,12 +10,15 @@
 
     nix = {
       settings = {
-        substituters = [
-          "https://cache.nixos.org"
+        extra-substituters = [
+          "https://cache.lantian.pub/lantian"
+        ];
+        extra-trusted-public-keys = [
+          "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         ];
 
-        cores = 4;
-        max-jobs = 4;
+        cores = 0;
+        max-jobs = "auto";
         eval-cache = true;
         nix-path = ["nixpkgs=${inputs.nixpkgs}"];
         experimental-features = [
@@ -44,14 +30,6 @@
       optimise.automatic = true;
     };
 
-    nixpkgs = {
-      config = {
-        allowUnfree = true;
-        allowUnfreePredicate = pkg:
-          builtins.elem (lib.getName pkg) [
-            "antigravity-cli"
-          ];
-      };
-    };
+    nixpkgs.config.allowUnfree = true;
   };
 }
