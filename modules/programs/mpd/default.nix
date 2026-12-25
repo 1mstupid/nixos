@@ -1,73 +1,11 @@
 {self, ...}: {
   flake.nixosModules.mpd = {pkgs, ...}: let
-    mpcAdd = pkgs.writeShellScriptBin "mpc-add" ''
-      set -euo pipefail
-
-      music_dir="$HOME/Music"
-      mpc="${pkgs.mpc}/bin/mpc"
-
-      # MPD connection settings
-      host="127.0.0.1"
-      port="6600"
-
-      # Read the current playback state before modifying the queue.
-      status="$("$mpc" status || true)"
-
-      if printf '%s\n' "$status" | grep -q '\[playing\]\|\[paused\]'; then
-        was_active=1
-      else
-        was_active=0
-      fi
-
-      # Send an MPD command and return its response.
-      mpd_command() {
-        local command="$1"
-        {
-          printf '%s\n' "$command"
-          printf 'close\n'
-        } | ${pkgs.netcat}/bin/nc "$host" "$port"
-      }
-
-      first_id=""
-
-      for file in "$@"; do
-        file="$(realpath "$file")"
-
-        case "$file" in
-          "$music_dir"/*)
-            relative="''${file#"$music_dir"/}"
-
-            if [ "$was_active" -eq 1 ]; then
-              "$mpc" add "$relative"
-            else
-              response="$(mpd_command "addid \"$relative\"")"
-
-              id="$(printf '%s\n' "$response" |
-                sed -n 's/^Id: //p' |
-                head -n1)"
-
-              if [ -n "$id" ] && [ -z "$first_id" ]; then
-                first_id="$id"
-              fi
-            fi
-            ;;
-          *)
-            echo "File is outside MPD music directory: $file" >&2
-            ;;
-        esac
-      done
-
-      # Start exactly at the first newly added song if previously stopped.
-      if [ "$was_active" -eq 0 ] && [ -n "$first_id" ]; then
-        mpd_command "playid $first_id" >/dev/null
-      fi
-    '';
-
+    mpcAdd = import ../../../packages/mpc-add.nix {inherit pkgs;};
     mpcDesktopItem = pkgs.makeDesktopItem {
       name = "mpc";
       desktopName = "Add to MPD";
       genericName = "Add music to MPD playlist";
-      comment = "Add audio files to the MPD playlist";
+      comment = "Add audio files and playlists to MPD";
       exec = "${mpcAdd}/bin/mpc-add %F";
       icon = "audio-x-generic";
       terminal = false;
@@ -82,6 +20,10 @@
         "audio/x-wav"
         "audio/x-flac"
         "audio/x-vorbis+ogg"
+        "audio/x-mpegurl"
+        "audio/mpegurl"
+        "application/vnd.apple.mpegurl"
+        "application/x-mpegurl"
       ];
       type = "Application";
     };
@@ -108,8 +50,7 @@
       runtimeInputs = [pkgs.mpd];
 
       text = ''
-        mkdir -p \
-          "$HOME/.local/share/mpd/playlists"
+        mkdir -p "$HOME/.local/share/mpd/playlists"
 
         exec ${pkgs.mpd}/bin/mpd \
           --no-daemon \
@@ -121,8 +62,8 @@
       pkgs.rmpc
       pkgs.mpd
       pkgs.mpc
-      mpcDesktopItem
       mpcAdd
+      mpcDesktopItem
       mpdUserService
     ];
 

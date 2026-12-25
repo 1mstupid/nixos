@@ -4,6 +4,7 @@
       kmonad
       syncthing
       # komga
+      jellyfin
       rqbit
       tailscale
       # protonvpn

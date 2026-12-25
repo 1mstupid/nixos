@@ -74,8 +74,11 @@
         "vsyscall=none"
         "lsm=landlock,yama,bpf"
         "quiet"
+        "rd.udev.log_level=3"
+        "rd.systemd.show_status=auto"
         "splash"
       ];
+      consoleLogLevel = 3;
 
       supportedFilesystems = {
         vfat = true;

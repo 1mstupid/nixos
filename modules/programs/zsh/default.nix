@@ -92,6 +92,16 @@
           ${lib.getExe pkgs.bunnyfetch}
         fi
 
+        function copy-output() {
+          local file
+          file=$(mktemp)
+
+          cat > "$file"
+
+          wl-copy < "$file"
+          rm -f "$file"
+        }
+
         source ${zoxideZshInit}
 
         # Cached compinit (rebuild dump only when missing or older than 24h)

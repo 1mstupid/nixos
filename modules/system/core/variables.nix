@@ -122,9 +122,6 @@
         # Browser
         "x-scheme-handler/http" = "firefox.desktop";
         "x-scheme-handler/https" = "firefox.desktop";
-
-        # Media handlers
-        "x-scheme-handler/mpv" = "mpv-url-handler.desktop";
       };
     };
     environment.etc."xdg/user-dirs.defaults".text = ''
