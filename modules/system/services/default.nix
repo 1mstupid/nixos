@@ -5,6 +5,7 @@
       syncthing
       # komga
       jellyfin
+      miniflux
       rqbit
       tailscale
       # protonvpn
