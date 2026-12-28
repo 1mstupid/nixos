@@ -9,8 +9,6 @@
     ...
   }: {
     environment.systemPackages = with pkgs; [
-      mpd
-      mpc
       mpdris2
       playerctl
       pulseaudio

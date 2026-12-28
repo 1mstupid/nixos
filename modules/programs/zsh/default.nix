@@ -4,16 +4,7 @@
   ...
 }: {
   flake.nixosModules.zsh = moduleWithSystem (
-    {
-      pkgs,
-      self',
-      ...
-    }: {
-      nixpkgs.overlays = [
-        (final: prev: {
-          zsh = self'.packages.zsh;
-        })
-      ];
+    {self', ...}: {pkgs, ...}: {
       programs.zsh = {
         enable = true;
         enableCompletion = false;
@@ -22,9 +13,11 @@
         syntaxHighlighting.enable = false;
         histSize = 10000;
       };
-      users.defaultUserShell = pkgs.zsh;
+      environment.shells = [self'.packages.zsh];
+      users.defaultUserShell = self'.packages.zsh;
       # Added pkgs.atuin so the CLI is available in PATH
       environment.systemPackages = [
+        self'.packages.zsh
         pkgs.zoxide
         pkgs.atuin
       ];
@@ -38,7 +31,7 @@
     sessionVariables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
-      BROWSER = "zen-twilight";
+      BROWSER = "firefox";
     };
     sessionVariablesZsh = lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") sessionVariables
@@ -95,16 +88,29 @@
         export NH_FLAKE="${homeDirectory}/Projects/nixos"
         export PATH="${homeDirectory}/.cargo/bin:${homeDirectory}/.local/bin:$PATH"
 
-        ${lib.getExe pkgs.bunnyfetch}
+        if [[ $SHLVL -eq 1 && -z ''${ZELLIJ:-} ]]; then
+          ${lib.getExe pkgs.bunnyfetch}
+        fi
+
+        function copy-output() {
+          local file
+          file=$(mktemp)
+
+          cat > "$file"
+
+          wl-copy < "$file"
+          rm -f "$file"
+        }
 
         source ${zoxideZshInit}
 
-        # Cached compinit using proper Nix multiline escaping (''${...)
+        # Cached compinit (rebuild dump only when missing or older than 24h)
         autoload -Uz compinit
-        if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
-          compinit -C -u
-        else
+        setopt extendedglob
+        if [[ ! -f ''${ZDOTDIR:-$HOME}/.zcompdump || -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
           compinit -u
+        else
+          compinit -C -u
         fi
 
         # Replaced zsh-fzf-history-search with Atuin

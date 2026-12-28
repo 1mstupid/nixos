@@ -35,10 +35,6 @@
     services.rqbit = {
       enable = true;
 
-      package = pkgs.rqbit.overrideAttrs (old: {
-        dontCargoUseSystemLibs = true;
-      });
-
       user = "rqbit";
       group = "media";
 

@@ -10,24 +10,18 @@
         hyprland
         steam
         firefox
+        helium-browser
+        keepassxc
       ];
 
       programs.appimage.enable = true;
       programs.appimage.binfmt = true;
 
-      nixpkgs.overlays = [
-        (self: super: {
-          libsecret = super.libsecret.overrideAttrs (oldAttrs: {
-            doCheck = false;
-          });
-        })
-      ];
       environment.systemPackages = with pkgs; [
         nchat
         inputs'.quickshell.packages.default
         ayugram-desktop
         libqalculate
-        (callPackage ../../../packages/localsend-cli.nix {})
       ];
     }
   );

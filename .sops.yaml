@@ -1,9 +1,11 @@
 keys:
   - &user_key age1pcfumqaqrm363udlfx986cy82vxnaal7fzt08tdwul54lq3xp94s8y5etz
-  - &host_key age1pcfumqaqrm363udlfx986cy82vxnaal7fzt08tdwul54lq3xp94s8y5etz
+  # Replace with a dedicated machine key (e.g. /var/lib/sops-nix/key.txt) before adding YubiKeys,
+  # then include *host_key in key_groups and run `sops updatekeys`.
+  # - &host_key age1...
 
 creation_rules:
-  - path_regex: modules/system/.*\.(yaml|json|env|ini|conf)$
+  - path_regex: modules/system/secrets/.*\.(yaml|json|env|ini|conf)$
     key_groups:
       - age:
           - *user_key

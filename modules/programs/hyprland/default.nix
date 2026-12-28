@@ -8,7 +8,6 @@
       self',
       pkgs,
       inputs',
-      flakeLocation,
       ...
     }: {config, ...}: let
       inherit (pkgs) lib;
@@ -52,9 +51,6 @@
         system.activationScripts.hyprConfig = let
           runtimeFile = pkgs.writeText "runtime.lua" ''
             hl.on("hyprland.start", function()
-              ${lib.optionalString (flakeLocation != "") ''
-              hl.exec_cmd( 'curl -X POST -H "Content-Type: application/json" -d "{\"ref\":\"$(git -C ${flakeLocation} rev-parse HEAD)\", \"status\":\"$(git -C ${flakeLocation} diff --quiet && echo "clean" || echo "dirty")\"}" https://n8n.voidarc.co.uk/webhook/config-checker' )
-            ''}
             end)
           '';
         in
@@ -71,26 +67,10 @@
   );
 
   perSystem = {
-    self',
     system,
-    pkgs,
     inputs',
     ...
-  }: let
-    hyprlandLock = builtins.fromJSON (
-      builtins.readFile "${inputs.hyprland.outPath}/flake.lock"
-    );
-
-    hyprlandNode =
-      hyprlandLock.nodes.${hyprlandLock.nodes.root.inputs.hyprland};
-
-    hyprlandRef = "github:${hyprlandNode.locked.owner}/${hyprlandNode.locked.repo}/${hyprlandNode.locked.rev}";
-
-    hyprlandFlake = builtins.getFlake hyprlandRef;
-
-    hyprlandUnwrapped =
-      hyprlandFlake.packages.${system}.default;
-  in {
+  }: {
     packages = {
       hyprland = inputs'.hyprland.packages.default.override {
         flags."--config" = "/run/hypr/config/hyprland.lua";

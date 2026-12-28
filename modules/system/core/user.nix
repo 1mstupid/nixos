@@ -15,12 +15,10 @@
     imports = modules;
     users.users.waltz = {
       isNormalUser = true;
-      initialPassword = "asdf";
-      shell = pkgs.zsh;
+      # Consider managing via sops-nix (`hashedPasswordFile`) instead of plaintext passwords.
       extraGroups = [
         "input"
         "uinput"
-        "root"
         "seat"
         "i2c"
         "audio"

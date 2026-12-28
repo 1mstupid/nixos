@@ -3,9 +3,11 @@
     imports = with self.nixosModules; [
       kmonad
       syncthing
-      komga
+      # komga
+      jellyfin
       rqbit
       tailscale
+      # protonvpn
     ];
   };
 }

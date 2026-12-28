@@ -20,7 +20,8 @@
       programs.dconf.enable = true;
 
       services.gnome.gnome-keyring.enable = true;
-      security.pam.services.greetd.enableGnomeKeyring = true;
+      security.pam.services.lightdm.enableGnomeKeyring = true;
+      security.pam.services.login.enableGnomeKeyring = true;
 
       services.dbus.enable = true;
 
@@ -29,7 +30,7 @@
       environment.systemPackages = with pkgs; [
         awww
         cava
-        wf-recorder
+        gpu-screen-recorder
         gsettings-desktop-schemas
         glib
         swayidle
