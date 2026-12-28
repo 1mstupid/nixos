@@ -95,12 +95,14 @@
         DefaultSearchProviderSearchURL = "https://4get.nadeko.net/web?s={searchTerms}";
         DefaultSearchProviderIconURL = "https://4get.nadeko.net/favicon.ico";
 
-        # Shared extensions (note: Helium ships uBlock Origin natively)
+        # Shared extensions (note: Helium ships uBlock Origin natively).
+        # Use bare IDs (without `;https://clients2.google.com/service/update2/crx`) so Helium
+        # resolves them via `kChromeWebstoreUpdateURL` and routes downloads through its proxy.
         ExtensionInstallForcelist = [
           # KeePassXC-Browser
-          "oboonakemofpalcgghocfoadofidjkkk;https://clients2.google.com/service/update2/crx"
+          "oboonakemofpalcgghocfoadofidjkkk"
           # Vimium C (Chromium replacement for Tridactyl)
-          "hfjbmagddngcpeloejdejnfgbamkjaeg;https://clients2.google.com/service/update2/crx"
+          "hfjbmagddngcpeloejdejnfgbamkjaeg"
         ];
       };
     };

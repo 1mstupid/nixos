@@ -1,6 +1,7 @@
 {self, ...}: {
   flake.nixosModules.mpd = {pkgs, ...}: let
     mpcAdd = import ../../../packages/mpc-add.nix {inherit pkgs;};
+    ytmusic = import ../../../packages/ytmusic-sync.nix {inherit pkgs;};
     mpcDesktopItem = pkgs.makeDesktopItem {
       name = "mpc";
       desktopName = "Add to MPD";
@@ -65,6 +66,9 @@
       mpcAdd
       mpcDesktopItem
       mpdUserService
+      ytmusic.ytmusicSync
+      ytmusic.organizeMusic
+      ytmusic.importPlaylists
     ];
 
     systemd.user.services.mpd = {
@@ -80,6 +84,28 @@
         ExecStart = "${mpdUserService}/bin/mpd-user";
         Restart = "on-failure";
         RestartSec = 2;
+      };
+    };
+
+    systemd.user.services.ytmusic-sync = {
+      description = "Sync YouTube Music playlists and organize library";
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
+
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${ytmusic.ytmusicSync}/bin/ytmusic-sync";
+      };
+    };
+
+    systemd.user.timers.ytmusic-sync = {
+      description = "Daily YouTube Music sync";
+      wantedBy = ["timers.target"];
+
+      timerConfig = {
+        OnCalendar = "daily";
+        Persistent = true;
+        RandomizedDelaySec = "15m";
       };
     };
   };

@@ -2,7 +2,6 @@
   flake.nixosModules.coding = {pkgs, ...}: let
     modules = with self.nixosModules; [
       git
-      zellij
       nvim
       neru
       ghostty
@@ -23,6 +22,7 @@
       jq
       nvd
       nix-output-monitor
+      herdr-desktop
       opencode
       antigravity-cli
     ];

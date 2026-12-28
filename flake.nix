@@ -26,18 +26,6 @@
       url = "github:1mstupid/hypr";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ghost = {
-      url = "github:vdbulcke/ghost";
-      flake = false;
-    };
-    harpoon = {
-      url = "github:Nacho114/harpoon";
-      flake = false;
-    };
-    zjstatus = {
-      url = "github:dj95/zjstatus";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

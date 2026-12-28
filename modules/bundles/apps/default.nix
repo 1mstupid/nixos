@@ -20,7 +20,6 @@
       environment.systemPackages = with pkgs; [
         nchat
         inputs'.quickshell.packages.default
-        ayugram-desktop
         libqalculate
       ];
     }
