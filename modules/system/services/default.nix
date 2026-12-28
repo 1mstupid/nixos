@@ -3,8 +3,8 @@
     imports = with self.nixosModules; [
       kmonad
       syncthing
-      # komga
-      jellyfin
+      komga
+      # jellyfin
       rqbit
       tailscale
       # protonvpn
