@@ -402,6 +402,26 @@
         "type": "github"
       }
     },
+    "helium-browser": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797604894,
+        "narHash": "sha256-gfy0WLkhKqyWZ35ar75zTik7xpjmbXxo1ZGZ1Xa2Rjk=",
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "rev": "9db24f88937943a467cf628b225264df0947555b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "type": "github"
+      }
+    },
     "hyprcursor": {
       "inputs": {
         "hyprlang": [
@@ -1127,6 +1147,7 @@
         "flake-parts": "flake-parts",
         "ghost": "ghost",
         "harpoon": "harpoon",
+        "helium-browser": "helium-browser",
         "hyprland": "hyprland",
         "import-tree": "import-tree",
         "mpv": "mpv",

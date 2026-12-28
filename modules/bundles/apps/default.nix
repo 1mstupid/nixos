@@ -10,6 +10,7 @@
         hyprland
         steam
         firefox
+        helium-browser
         keepassxc
       ];
 
