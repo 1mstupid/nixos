@@ -130,7 +130,6 @@
 0.0.0.0 chichlive.biz
 0.0.0.0 chichlive.com
 0.0.0.0 chichlive.info
-0.0.0.0 weebcentral.com
 0.0.0.0 kagane.si
 0.0.0.0 mangadot.net
 0.0.0.0 toonkotsu.com

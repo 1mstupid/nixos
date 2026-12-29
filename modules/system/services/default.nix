@@ -6,7 +6,6 @@
       # komga
       # jellyfin
       miniflux
-      changedetection
       rqbit
       tailscale
       # protonvpn

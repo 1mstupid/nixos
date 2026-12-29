@@ -436,11 +436,11 @@
         "wrappers": "wrappers_2"
       },
       "locked": {
-        "lastModified": 1798234423,
-        "narHash": "sha256-splVEaXsMd4n9FgLKjkg6GR0jzVlvXuFxnTV+hBzbWo=",
+        "lastModified": 1798508344,
+        "narHash": "sha256-Uc3k8ygwt8M6+ABWNqagoNWg3ntruzrz/2O6V5+Jrks=",
         "owner": "1mstupid",
         "repo": "hypr",
-        "rev": "83c2e3bdcc3cfe237387168a558af10907d91fb5",
+        "rev": "c2ec1895b7f42f09d56457889c43f6f1678ddaad",
         "type": "github"
       },
       "original": {

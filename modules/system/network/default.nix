@@ -38,6 +38,8 @@
           BOOT_MARKER="/run/focus-dns-booted"
           HOSTS_BASE="${hostsBase}"
           HOSTS_BLOCKED="${hostsBlocked}"
+          MAX_BREAKS=2
+          MAX_BREAK_MINS=10
           if [ -x /run/current-system/sw/bin/focus-dns ]; then
             SELF="/run/current-system/sw/bin/focus-dns"
           else
@@ -50,13 +52,28 @@
             date +%s%3N
           }
 
+          # Focus day rolls over at 04:00 local time.
+          focus_day() {
+            date -d '4 hours ago' +%F
+          }
+
           read_state() {
+            local today
+            today="$(focus_day)"
+            has_breaks_field=0
             if [ -f "$STATE_FILE" ]; then
               mode="$(jq -r '.mode // "active"' "$STATE_FILE" 2>/dev/null || echo active)"
               until_ms="$(jq -r '(.untilMs // 0) | tonumber' "$STATE_FILE" 2>/dev/null || echo 0)"
+              break_day="$(jq -r '.breakDay // ""' "$STATE_FILE" 2>/dev/null || echo "")"
+              breaks_used="$(jq -r '(.breaksUsed // 0) | tonumber' "$STATE_FILE" 2>/dev/null || echo 0)"
+              if jq -e 'has("breaksLeft")' "$STATE_FILE" >/dev/null 2>&1; then
+                has_breaks_field=1
+              fi
             else
               mode="active"
               until_ms=0
+              break_day="$today"
+              breaks_used=0
             fi
             case "$mode" in
               active|locked|paused) ;;
@@ -65,10 +82,33 @@
             if ! [[ "$until_ms" =~ ^[0-9]+$ ]]; then
               until_ms=0
             fi
+            if ! [[ "$breaks_used" =~ ^[0-9]+$ ]]; then
+              breaks_used=0
+            fi
+            if [ "$break_day" != "$today" ]; then
+              break_day="$today"
+              breaks_used=0
+            fi
+            if [ "$breaks_used" -ge "$MAX_BREAKS" ]; then
+              breaks_left=0
+            else
+              breaks_left=$(( MAX_BREAKS - breaks_used ))
+            fi
           }
 
           emit_state() {
-            jq -cn --arg mode "$1" --argjson untilMs "$2" '{mode: $mode, untilMs: $untilMs}'
+            local m="$1"
+            local u="$2"
+            local d="$3"
+            local used="$4"
+            local left="$5"
+            jq -cn \
+              --arg mode "$m" \
+              --argjson untilMs "$u" \
+              --arg breakDay "$d" \
+              --argjson breaksUsed "$used" \
+              --argjson breaksLeft "$left" \
+              '{mode: $mode, untilMs: $untilMs, breakDay: $breakDay, breaksUsed: $breaksUsed, breaksLeft: $breaksLeft}'
           }
 
           if [ "$cmd" = "status" ]; then
@@ -78,7 +118,7 @@
               mode="active"
               until_ms=0
             fi
-            emit_state "$mode" "$until_ms"
+            emit_state "$mode" "$until_ms" "$break_day" "$breaks_used" "$breaks_left"
             exit 0
           fi
 
@@ -96,8 +136,16 @@
           write_state() {
             local m="$1"
             local u="$2"
+            local d="$3"
+            local used="$4"
+            local left
+            if [ "$used" -ge "$MAX_BREAKS" ]; then
+              left=0
+            else
+              left=$(( MAX_BREAKS - used ))
+            fi
             local tmp="$STATE_DIR/.state.json.tmp.$$"
-            emit_state "$m" "$u" > "$tmp"
+            emit_state "$m" "$u" "$d" "$used" "$left" > "$tmp"
             chmod 0644 "$tmp"
             mv -f "$tmp" "$STATE_FILE"
           }
@@ -135,6 +183,12 @@
 
           reconcile() {
             local is_boot="$1"
+            local raw_day=""
+            local raw_used=""
+            if [ -f "$STATE_FILE" ]; then
+              raw_day="$(jq -r '.breakDay // ""' "$STATE_FILE" 2>/dev/null || echo "")"
+              raw_used="$(jq -r '.breaksUsed // ""' "$STATE_FILE" 2>/dev/null || echo "")"
+            fi
             read_state
             local prev_mode="$mode"
             local prev_until="$until_ms"
@@ -149,8 +203,10 @@
               until_ms=0
             fi
 
-            if [ ! -f "$STATE_FILE" ] || [ "$mode" != "$prev_mode" ] || [ "$until_ms" != "$prev_until" ]; then
-              write_state "$mode" "$until_ms"
+            if [ ! -f "$STATE_FILE" ] || [ "$has_breaks_field" -ne 1 ] \
+              || [ "$mode" != "$prev_mode" ] || [ "$until_ms" != "$prev_until" ] \
+              || [ "$raw_day" != "$break_day" ] || [ "$raw_used" != "$breaks_used" ]; then
+              write_state "$mode" "$until_ms" "$break_day" "$breaks_used"
             fi
 
             if [ "$mode" = "paused" ]; then
@@ -169,7 +225,7 @@
               fi
             fi
 
-            emit_state "$mode" "$until_ms"
+            emit_state "$mode" "$until_ms" "$break_day" "$breaks_used" "$breaks_left"
           }
 
           case "$cmd" in
@@ -189,19 +245,22 @@
               now="$(now_ms)"
               if [ "$mode" = "locked" ] && [ "$until_ms" -gt "$now" ]; then
                 install_hosts "$HOSTS_BLOCKED"
-                emit_state "$mode" "$until_ms"
+                emit_state "$mode" "$until_ms" "$break_day" "$breaks_used" "$breaks_left"
               else
-                write_state "active" 0
+                write_state "active" 0 "$break_day" "$breaks_used"
                 install_hosts "$HOSTS_BLOCKED"
                 clear_timer
-                emit_state "active" 0
+                emit_state "active" 0 "$break_day" "$breaks_used" "$breaks_left"
               fi
               ;;
             pause)
               mins="''${2:-10}"
-              if ! [[ "$mins" =~ ^[0-9]+$ ]] || [ "$mins" -lt 1 ] || [ "$mins" -gt 60 ]; then
-                echo "focus-dns: pause duration must be 1..60 minutes" >&2
+              if ! [[ "$mins" =~ ^[0-9]+$ ]] || [ "$mins" -lt 1 ]; then
+                echo "focus-dns: pause duration must be a positive integer" >&2
                 exit 1
+              fi
+              if [ "$mins" -gt "$MAX_BREAK_MINS" ]; then
+                mins="$MAX_BREAK_MINS"
               fi
               read_state
               now="$(now_ms)"
@@ -213,11 +272,21 @@
                 echo "focus-dns: break already active" >&2
                 exit 3
               fi
+              if [ "$breaks_left" -le 0 ]; then
+                echo "focus-dns: no breaks left today" >&2
+                exit 4
+              fi
+              breaks_used=$(( breaks_used + 1 ))
+              if [ "$breaks_used" -ge "$MAX_BREAKS" ]; then
+                breaks_left=0
+              else
+                breaks_left=$(( MAX_BREAKS - breaks_used ))
+              fi
               target=$(( now + mins * 60000 ))
-              write_state "paused" "$target"
+              write_state "paused" "$target" "$break_day" "$breaks_used"
               install_hosts "$HOSTS_BASE"
               arm_timer "$target"
-              emit_state "paused" "$target"
+              emit_state "paused" "$target" "$break_day" "$breaks_used" "$breaks_left"
               ;;
             lock)
               mins="''${2:-60}"
@@ -231,13 +300,13 @@
               if [ "$mode" = "locked" ] && [ "$until_ms" -gt "$target" ]; then
                 target="$until_ms"
               fi
-              write_state "locked" "$target"
+              write_state "locked" "$target" "$break_day" "$breaks_used"
               install_hosts "$HOSTS_BLOCKED"
               arm_timer "$target"
-              emit_state "locked" "$target"
+              emit_state "locked" "$target" "$break_day" "$breaks_used" "$breaks_left"
               ;;
             *)
-              echo "usage: focus-dns [status|apply|boot|resume|pause <1..60>|lock <1..480>]" >&2
+              echo "usage: focus-dns [status|apply|boot|resume|pause <1..10>|lock <1..480>]" >&2
               exit 1
               ;;
           esac
