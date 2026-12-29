@@ -189,6 +189,7 @@
         CLEANUP_FREQUENCY_HOURS = "24";
         CLEANUP_ARCHIVE_READ_DAYS = "60";
         MEDIA_PROXY_MODE = "none";
+        HTTP_CLIENT_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0";
       };
     };
 

@@ -28,6 +28,25 @@ class MinifluxError(RuntimeError):
     pass
 
 
+def normalize_url(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url.strip())
+    scheme = parsed.scheme or "https"
+    hostname = parsed.hostname.encode("idna").decode("ascii") if parsed.hostname else ""
+    netloc = hostname
+    if parsed.port:
+        netloc = f"{netloc}:{parsed.port}"
+    if parsed.username:
+        userinfo = urllib.parse.quote(parsed.username, safe="")
+        if parsed.password:
+            userinfo += f":{urllib.parse.quote(parsed.password, safe='')}"
+        netloc = f"{userinfo}@{netloc}"
+
+    path = urllib.parse.quote(parsed.path, safe="/:@!$&'()*+,;=-._~%")
+    query = urllib.parse.quote(parsed.query, safe="=&/:@!$'()*+,;-._~%")
+    fragment = urllib.parse.quote(parsed.fragment, safe="/:@!$&'()*+,;=-._~%")
+    return urllib.parse.urlunsplit((scheme, netloc, path, query, fragment))
+
+
 def load_credentials(
     config_path: Path, url_override: str | None, token_override: str | None
 ) -> tuple[str, str]:
@@ -36,7 +55,7 @@ def load_credentials(
 
     if (not url or not token) and config_path.is_file():
         try:
-            data = json.loads(config_path.read_text(encoding="utf-8"))
+            data = json.loads(config_path.read_text(encoding="utf-8-sig"))
         except (OSError, json.JSONDecodeError) as exc:
             raise MinifluxError(f"Failed to read config {config_path}: {exc}") from exc
         if not url:
@@ -63,22 +82,28 @@ def api_request(
     path: str,
     payload: dict | None = None,
 ) -> dict | list:
-    req_url = f"{base_url}{path}"
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req_url = normalize_url(f"{base_url}{path}")
+    data = (
+        json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        if payload is not None
+        else None
+    )
     headers = {
         "X-Auth-Token": token,
         "Accept": "application/json",
     }
     if data is not None:
-        headers["Content-Type"] = "application/json"
+        headers["Content-Type"] = "application/json; charset=utf-8"
 
     req = urllib.request.Request(req_url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
-            body = resp.read().decode("utf-8")
+            charset = resp.headers.get_content_charset() or "utf-8"
+            body = resp.read().decode(charset, errors="replace")
             return json.loads(body) if body else {}
     except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace").strip()
+        err_charset = exc.headers.get_content_charset() or "utf-8"
+        err_body = exc.read().decode(err_charset, errors="replace").strip()
         raise MinifluxError(
             f"Miniflux API {method} {path} failed (HTTP {exc.code}): {err_body}"
         ) from exc
@@ -96,17 +121,19 @@ def is_youtube_input(raw: str) -> bool:
 
 
 def fetch_html(url: str) -> str:
+    safe_url = normalize_url(url)
     req = urllib.request.Request(
-        url,
+        safe_url,
         headers={
             "User-Agent": USER_AGENT,
-            "Accept-Language": "en-US,en;q=0.9",
+            "Accept-Language": "en-US,en;q=0.9,ja;q=0.8,zh;q=0.7,ko;q=0.6",
             "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+667",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
-            return resp.read().decode("utf-8", errors="replace")
+            charset = resp.headers.get_content_charset() or "utf-8"
+            return resp.read().decode(charset, errors="replace")
     except urllib.error.URLError as exc:
         raise MinifluxError(f"Failed to fetch {url}: {exc}") from exc
 
@@ -136,9 +163,9 @@ def resolve_youtube_rss(raw: str) -> str:
         return f"https://www.youtube.com/feeds/videos.xml?channel_id={s}"
 
     if s.startswith("@"):
-        target_url = f"https://www.youtube.com/{s}"
+        target_url = normalize_url(f"https://www.youtube.com/{s}")
     else:
-        target_url = s if "://" in s else f"https://{s}"
+        target_url = normalize_url(s if "://" in s else f"https://{s}")
 
     parsed = urllib.parse.urlparse(target_url)
     host = (parsed.hostname or "").lower()
@@ -194,7 +221,7 @@ def subscribe_feed(
     if is_youtube_input(raw_target):
         feed_url = resolve_youtube_rss(raw_target)
     elif raw_target.startswith(("http://", "https://")):
-        feed_url = raw_target.strip()
+        feed_url = normalize_url(raw_target)
     else:
         feed_url = resolve_youtube_rss(raw_target)
 
@@ -223,8 +250,29 @@ def cmd_resolve(args: argparse.Namespace) -> int:
 
 def cmd_add(args: argparse.Namespace) -> int:
     base_url, token = load_credentials(args.config, args.url, args.token)
-    result = subscribe_feed(base_url, token, args.target, args.category)
-    print(json.dumps(result, indent=2))
+    targets = [t.strip() for t in args.targets if t.strip()]
+    if len(targets) == 1:
+        result = subscribe_feed(base_url, token, targets[0], args.category)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+
+    results = []
+    errors = []
+    for target in targets:
+        try:
+            res = subscribe_feed(base_url, token, target, args.category)
+            results.append(res)
+            print(json.dumps(res, ensure_ascii=False))
+        except MinifluxError as exc:
+            errors.append({"input": target, "error": str(exc)})
+            print(f"ERROR [{target}]: {exc}", file=sys.stderr)
+
+    if errors:
+        print(
+            f"Completed with {len(results)} succeeded, {len(errors)} failed.",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 
@@ -249,7 +297,7 @@ def cmd_list(args: argparse.Namespace) -> int:
             yt_feeds.append(feed)
 
     if args.json:
-        print(json.dumps(yt_feeds, indent=2))
+        print(json.dumps(yt_feeds, indent=2, ensure_ascii=False))
     else:
         for feed in yt_feeds:
             fid = feed.get("id", "?")
@@ -268,7 +316,7 @@ def cmd_import(args: argparse.Namespace) -> int:
         path = Path(args.file)
         if not path.is_file():
             raise MinifluxError(f"Import file not found: {path}")
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
 
     results = []
     errors = []
@@ -279,7 +327,7 @@ def cmd_import(args: argparse.Namespace) -> int:
         try:
             res = subscribe_feed(base_url, token, entry, args.category)
             results.append(res)
-            print(json.dumps(res))
+            print(json.dumps(res, ensure_ascii=False))
         except MinifluxError as exc:
             errors.append({"input": entry, "error": str(exc)})
             print(f"ERROR [{entry}]: {exc}", file=sys.stderr)
@@ -318,9 +366,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_add = sub.add_parser(
         "add",
-        help="Resolve a YouTube target (or direct RSS URL) and subscribe in Miniflux",
+        help="Resolve one or more YouTube targets (or direct RSS URLs) and subscribe in Miniflux",
     )
-    p_add.add_argument("target", help="YouTube @handle/URL or direct RSS feed URL")
+    p_add.add_argument(
+        "targets",
+        nargs="+",
+        help="One or more YouTube @handles/URLs or direct RSS feed URLs",
+    )
     p_add.add_argument(
         "--category",
         default="YouTube",
@@ -348,6 +400,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

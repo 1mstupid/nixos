@@ -21,7 +21,6 @@
       pkgs.maple-mono.NL-NF
       pkgs.udev-gothic-nf
       pkgs.sf-pro-nerd
-      pkgs.sf-compact
     ];
     environment.systemPackages = with pkgs; [
       nautilus
@@ -31,16 +30,16 @@
     ];
 
     environment.variables = {
-      XCURSOR_THEME = "Bibata-Modern-Classic";
-      XCURSOR_SIZE = "24";
+      xcursor_theme = "bibata-modern-classic";
+      xcursor_size = "24";
     };
 
     stylix = {
       icons = {
         enable = true;
         package = pkgs.papirus-icon-theme;
-        dark = "Papirus-Dark";
-        light = "Papirus-Light";
+        dark = "papirus-dark";
+        light = "papirus-light";
       };
 
       targets = {
@@ -50,19 +49,19 @@
       fonts = {
         serif = {
           package = pkgs.sf-pro-nerd;
-          name = "SFProDisplay Nerd Font";
+          name = "sfprodisplay nerd font";
         };
 
         monospace = {
           package = pkgs.nerd-fonts.fira-mono;
-          name = "FiraMono Nerd Font";
+          name = "firamono nerd font";
         };
 
         sizes.desktop = 11;
       };
 
       cursor = {
-        name = "Bibata-Modern-Classic";
+        name = "bibata-modern-classic";
         package = pkgs.bibata-cursors;
         size = 24;
       };

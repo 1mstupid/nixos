@@ -5,16 +5,13 @@
 #
 # Date: 26 October 2026 03:14:12 (UTC)
 # The unified hosts file was not used while generating this file.
-# Extensions used to generate this file: porn
 # Number of unique domains: 76,801
 #
 # Fetch the latest version of this file: https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts
 # Project home page: https://github.com/StevenBlack/hosts
 # Project releases: https://github.com/StevenBlack/hosts/releases
 #
-# ===============================================================
 
-# =====================================================
 0.0.0.0 0310love.com
 0.0.0.0 1001truyen.blogspot.com
 0.0.0.0 102model.com
@@ -134,7 +131,6 @@
 0.0.0.0 chichlive.com
 0.0.0.0 chichlive.info
 0.0.0.0 weebcentral.com
-0.0.0.0 comix.to
 0.0.0.0 kagane.si
 0.0.0.0 mangadot.net
 0.0.0.0 toonkotsu.com
@@ -76400,8 +76396,6 @@
 0.0.0.0 www.naughtydate.com
 0.0.0.0 www.renderotica.com
 0.0.0.0 www.tnaflixcams.com
-0.0.0.0 comix.st
-0.0.0.0 comix.li
 0.0.0.0 buyadultpack.com
 0.0.0.0 theplace.ru
 0.0.0.0 www.adam4adam.tv
@@ -76411,7 +76405,6 @@
 0.0.0.0 es.bongacam.net
 0.0.0.0 www.camfrog.com
 0.0.0.0 www.clubedosvideos.com
-0.0.0.0 www.youtube.com
 0.0.0.0 www.reddit.com
 0.0.0.0 redlib.catsarch.com
 0.0.0.0 redlib.r4fo.com

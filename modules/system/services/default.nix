@@ -4,8 +4,9 @@
       kmonad
       syncthing
       # komga
-      jellyfin
+      # jellyfin
       miniflux
+      changedetection
       rqbit
       tailscale
       # protonvpn

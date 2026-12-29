@@ -17,8 +17,8 @@
           "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         ];
 
-        cores = 0;
-        max-jobs = "auto";
+        cores = 2;
+        max-jobs = 2;
         eval-cache = true;
         nix-path = ["nixpkgs=${inputs.nixpkgs}"];
         experimental-features = [

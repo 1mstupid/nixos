@@ -20,6 +20,7 @@
       ]
       ++ modules;
     environment.systemPackages = with pkgs; [
+      bubblewrap
       unzip
       p7zip-rar
       tree
