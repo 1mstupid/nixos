@@ -58,9 +58,9 @@
 
       (deflayer nav
         f1         f2   f3   f4   f5 f6 f7     f8     f9     f10      f11 f12
-        @ctrl_bspc brdn _    brup _  _  prnt   home   end    @ctrl_del
+        @ctrl_bspc brdn _    brup _  prnt  tab   ret   bspc    @ctrl_del
         _          _    _    _    _  left down up     rght   pgup
-        _          _    _    _    _  _  _      caps   _      pgdn
+        esc        end  home  bspc _  _  _      caps   _      pgdn
         _
       )
     '';

@@ -1,7 +1,5 @@
 {inputs, ...}: {
   flake.nixosModules.helium-browser = {pkgs, ...}: let
-    itaImeUrl = "http://127.0.0.1:2222/index.html";
-
     keepassxcNativeMessagingHost = pkgs.writeText "org.keepassxc.keepassxc_browser.json" (builtins.toJSON {
       name = "org.keepassxc.keepassxc_browser";
       description = "KeePassXC integration with native messaging support";
@@ -21,27 +19,29 @@
       keepassxcNativeMessagingHost;
 
     # Also expose KeePassXC native messaging host in Helium's user config directory
+    # and maintain a symlinked profile path for Chromium 136+ CDP remote debugging.
     systemd.user.tmpfiles.rules = [
       "d %h/.config/net.imput.helium 0755 - - -"
       "d %h/.config/net.imput.helium/NativeMessagingHosts 0755 - - -"
       "L+ %h/.config/net.imput.helium/NativeMessagingHosts/org.keepassxc.keepassxc_browser.json - - - - ${keepassxcNativeMessagingHost}"
+      "L+ %h/.config/helium-cdp - - - - %h/.config/net.imput.helium"
     ];
 
     programs.helium = {
       enable = true;
 
-      # Neru compatibility (AT-SPI2 DOM axtree) + Wayland/Ozone auto detection
+      # Neru compatibility (AT-SPI2 DOM axtree), Wayland/Ozone auto detection,
+      # and local CDP (127.0.0.1:9222) for Lumin Launcher live tab switching.
       flags = [
         "--force-renderer-accessibility"
         "--ozone-platform-hint=auto"
+        "--remote-debugging-port=9222"
+        "--user-data-dir=\\\${HOME}/.config/helium-cdp"
       ];
 
       policies = {
-        # Startup & homepage (ita-ime-tracker user service is defined in modules/programs/firefox/default.nix)
-        HomepageLocation = itaImeUrl;
         HomepageIsNewTabPage = false;
         RestoreOnStartup = 4;
-        RestoreOnStartupURLs = [itaImeUrl];
 
         # Sanitize on exit (mirroring Firefox SanitizeOnShutdown: keep cookies and site settings)
         ClearBrowsingDataOnExitList = [

@@ -76404,7 +76404,6 @@
 0.0.0.0 es.bongacam.net
 0.0.0.0 www.camfrog.com
 0.0.0.0 www.clubedosvideos.com
-0.0.0.0 www.reddit.com
 0.0.0.0 redlib.catsarch.com
 0.0.0.0 redlib.r4fo.com
 0.0.0.0 redlib.cow.rip

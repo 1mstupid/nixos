@@ -22,6 +22,10 @@
       url = "github:quickshell-mirror/quickshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hemorrhagic = {
+      url = "github:1mstupid/hemorrhagic";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hyprland = {
       url = "github:1mstupid/hypr";
       inputs.nixpkgs.follows = "nixpkgs";

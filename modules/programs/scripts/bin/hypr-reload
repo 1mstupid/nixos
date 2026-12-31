@@ -3,6 +3,7 @@
 # 1. Kill existing instances cleanly
 pkill -9 -x awww-daemon swayidle wl-paste 2>/dev/null || true
 pkill -9 -f "quickshell -p" 2>/dev/null || true
+hemorrhagic quit 2>/dev/null || pkill -9 -x hemorrhagic 2>/dev/null || true
 
 # 2. Reload Hyprland configuration
 hyprctl reload

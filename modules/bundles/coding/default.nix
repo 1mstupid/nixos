@@ -4,7 +4,7 @@
       git
       nvim
       neru
-      ghostty
+      alacritty
       scripts
     ];
   in {

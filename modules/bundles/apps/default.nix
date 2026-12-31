@@ -8,6 +8,7 @@
     {inputs', ...}: {pkgs, ...}: {
       imports = with self.nixosModules; [
         hyprland
+        hemorrhagic
         steam
         helium-browser
         keepassxc
